@@ -2,264 +2,694 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===========================================================================
+   Identité : palette 60 / 30 / 10.
+   Valeurs RVB séparées par des espaces pour les opacités Tailwind (bg-navy/80).
+   =========================================================================== */
+:root {
+  --navy: 16 44 64; /* #102C40 · Midnight Navy · 60 % */
+  --cloud: 247 250 252; /* #F7FAFC · Cloud White · 30 % */
+  --lime: 219 255 0; /* #DBFF00 · Electric Lime · 10 %, jamais en texte sur fond clair */
+
+  --c-navy: rgb(var(--navy));
+  --c-cloud: rgb(var(--cloud));
+  --c-lime: rgb(var(--lime));
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-expo: cubic-bezier(0.7, 0, 0.2, 1);
+
+  --nav-h: 64px;
+  --focus: var(--c-navy);
+
+  /* Délai d'entrée du hero : plus long pendant l'intro. */
+  --hero-delay: 0.1s;
+}
+
+html.intro:not(.intro-skip) {
+  --hero-delay: 0.9s;
+}
+
+html.intro[data-motion="reduced"]:not(.intro-skip) {
+  --hero-delay: 0.3s;
+}
+
+/* Sections sombres : le focus passe en lime. */
+.theme-dark {
+  --focus: var(--c-lime);
+}
+
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    background: var(--c-navy);
   }
 
   body {
-    background: #ffffff;
-    color: #1d1d1f;
+    background: var(--c-cloud);
+    color: var(--c-navy);
     overflow-x: clip;
   }
 
   ::selection {
-    background: #0071e3;
-    color: #ffffff;
+    background: var(--c-lime);
+    color: var(--c-navy);
   }
 
   :focus-visible {
-    outline: 2px solid #0071e3;
+    outline: 2px solid var(--focus);
     outline-offset: 3px;
-    border-radius: 6px;
   }
+
+  /* Sans Lenis (écrans tactiles), les ancres défilent en douceur. */
+  html:not(.lenis):not([data-motion="reduced"]) {
+    scroll-behavior: smooth;
+  }
+
+  /* Les ancres ne passent pas sous le menu fixe. */
+  [id] {
+    scroll-margin-top: calc(var(--nav-h) + 16px);
+  }
+
+  html.scroll-locked body {
+    overflow: hidden;
+  }
+}
+
+/* Lenis (défilement fluide). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 @layer components {
-  .container-site {
-    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  .container-x {
+    @apply mx-auto w-full max-w-wide;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
   }
 
-  .section {
-    @apply py-[88px] md:py-[140px];
+  /* Titres : Archivo, graisse et largeur variables. */
+  .font-display {
+    font-family: var(--font-archivo), var(--font-figtree), system-ui, sans-serif;
+    font-optical-sizing: auto;
   }
 
-  .display {
-    @apply font-extrabold tracking-display;
+  /* Petites étiquettes en capitales espacées. */
+  .eyebrow {
+    @apply font-display text-[11px] font-semibold uppercase leading-none tracking-[0.16em] sm:text-[12px];
+    font-stretch: 112%;
   }
 
-  .text-gradient {
-    background: linear-gradient(90deg, #0071e3 0%, #34c7bd 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    /* Les descendantes (g, j) ne sont pas rognées par le clip. */
-    padding-bottom: 0.08em;
+  /* Symbole ® en exposant, sans agrandir la ligne. */
+  .reg {
+    position: relative;
+    top: -0.55em;
+    margin-left: 0.04em;
+    font-size: 0.42em;
+    font-weight: 600;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-1 rounded-full text-[17px] font-medium transition-colors duration-200;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-3 px-6 font-display text-[14px] font-semibold uppercase tracking-[0.08em] transition-[background-color,color,border-color] duration-300;
+    font-stretch: 112%;
   }
 
-  .btn-primary {
-    @apply btn bg-blue px-[22px] py-3 text-white hover:bg-blue-hover;
+  .btn-arrow {
+    @apply inline-block transition-transform duration-300 ease-out;
   }
 
-  .btn-link {
-    @apply inline-flex items-center gap-1 text-[17px] font-medium text-blue hover:underline underline-offset-4;
+  .btn:hover .btn-arrow {
+    transform: translateX(4px);
   }
 
-  .card {
-    @apply rounded-card;
+  /* Bouton principal : lime sur fond sombre, texte navy (contraste 12:1). */
+  .btn-lime {
+    @apply btn bg-lime text-navy hover:bg-cloud;
   }
 
-  .field {
-    @apply w-full rounded-[14px] border border-hair bg-white px-4 py-3.5 text-[17px] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#86868b] focus:border-blue focus:shadow-[0_0_0_4px_rgba(0,113,227,.15)];
+  /* Bouton plein navy, pour les sections claires. */
+  .btn-navy {
+    @apply btn bg-navy text-cloud hover:bg-lime hover:text-navy;
+  }
+
+  .btn-line {
+    @apply btn border;
+    border-color: rgb(var(--navy) / 0.3);
+  }
+
+  .btn-line:hover {
+    @apply bg-navy text-cloud;
+  }
+
+  .theme-dark .btn-line {
+    border-color: rgb(var(--cloud) / 0.3);
+  }
+
+  .theme-dark .btn-line:hover {
+    @apply border-lime bg-transparent text-lime;
+  }
+
+  .skip-link {
+    @apply fixed left-4 top-3 z-[130] -translate-y-24 bg-lime px-4 py-3 font-display text-[14px] font-semibold text-navy focus:translate-y-0;
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Apparition du hero : opacité 0 → 1, translateY 28px → 0, en cascade.
-   Le décalage (--i × 150 ms) est posé en ligne sur chaque élément.
-   --------------------------------------------------------------------------- */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.rise {
-  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(0.1s + var(--i, 0) * 150ms);
-}
-
-/* Pendant le splash, le hero attend que l'overlay commence à se relever. */
-html.splash .rise {
-  animation-delay: calc(2.95s + var(--i, 0) * 150ms);
-}
-
-/* ---------------------------------------------------------------------------
-   Splash screen (accueil, une fois par session).
-   --------------------------------------------------------------------------- */
-.splash-overlay {
+/* ===========================================================================
+   Intro : le nom se construit puis rejoint le logo du menu (< 2 s).
+   Tout est piloté en CSS jusqu'à ce que le JS prenne la main : si le JS
+   arrive tard, le filet de sécurité retire l'overlay à 2,1 s.
+   =========================================================================== */
+.intro-overlay {
   display: none;
 }
 
-html.splash .splash-overlay {
+html.intro:not(.intro-done) .intro-overlay {
   display: flex;
-  animation: splash-lift 1s cubic-bezier(0.76, 0, 0.24, 1) 2.5s forwards;
+  animation: intro-failsafe 0.35s ease 2.1s forwards;
 }
 
-html.splash-lock body {
-  overflow: hidden;
+html.intro .intro-overlay.is-driven {
+  animation: none;
 }
 
-@keyframes splash-lift {
+html.intro[data-motion="reduced"] .intro-overlay {
+  animation: intro-failsafe 0.2s ease 0.3s forwards;
+}
+
+@keyframes intro-failsafe {
   to {
-    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
-.splash-dot {
-  position: relative;
-  animation: splash-pulse 1.4s ease-in-out infinite;
-}
-
-/* Onde qui s'échappe du point : uniquement transform et opacity. */
-.splash-dot::after {
+.intro-bg::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #0071e3;
-  animation: splash-wave 1.4s ease-out infinite;
-}
-
-@keyframes splash-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.15);
-  }
-}
-
-@keyframes splash-wave {
-  from {
-    transform: scale(1);
-    opacity: 0.45;
-  }
-  to {
-    transform: scale(3.2);
-    opacity: 0;
-  }
-}
-
-.splash-name {
-  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-}
-
-.splash-line {
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--c-lime);
   transform-origin: left center;
-  animation: splash-draw 0.8s cubic-bezier(0.76, 0, 0.24, 1) 0.95s both;
+  animation: intro-bar 0.8s var(--ease-expo) 0.05s both;
 }
 
-@keyframes splash-draw {
+@keyframes intro-bar {
   from {
     transform: scaleX(0);
   }
-  to {
-    transform: scaleX(1);
-  }
 }
 
-.splash-sub {
-  animation: splash-fade 0.7s ease-out 1.6s both;
+.intro-name {
+  font-size: clamp(1.75rem, 8.2vw, 8.25rem);
+  transform-origin: 0 0;
 }
 
-@keyframes splash-fade {
+.intro-letter {
+  display: inline-block;
+  animation: intro-letter 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation-delay: calc(40ms + var(--i) * 30ms);
+}
+
+@keyframes intro-letter {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(var(--x), var(--y), 0) rotate(var(--r));
+    color: var(--c-lime);
   }
+  65% {
+    color: var(--c-lime);
+  }
+}
+
+html[data-motion="reduced"] .intro-letter,
+html[data-motion="reduced"] .intro-bg::after {
+  animation: none;
+}
+
+/* Le logo du menu attend que le nom de l'intro le rejoigne. */
+html.intro:not(.intro-done) .nav-logo {
+  opacity: 0;
+  animation: logo-failsafe 0s linear 2.1s forwards;
+}
+
+html.intro[data-motion="reduced"]:not(.intro-done) .nav-logo {
+  animation-delay: 0.3s;
+}
+
+@keyframes logo-failsafe {
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Apparition au scroll (IntersectionObserver). Masqué uniquement si le JS
-   tourne, pour que le contenu reste lisible sans script.
-   --------------------------------------------------------------------------- */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(32px);
-  transition:
-    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: var(--d, 0ms);
+/* ===========================================================================
+   Hero.
+   Les lettres du nom n'animent que leur position (jamais l'opacité) : le
+   titre reste peint dès le premier rendu, ce qui garde un bon LCP.
+   =========================================================================== */
+.hero-letter {
+  display: inline-block;
+  animation: hero-letter 1.1s var(--ease-out) both;
+  animation-delay: calc(var(--hero-delay) + var(--i) * 38ms);
 }
 
-.js .reveal.is-in {
+@keyframes hero-letter {
+  from {
+    transform: translate3d(0, 0.42em, 0) skewY(7deg);
+  }
+}
+
+.hero-letter-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+.hero-fade {
+  animation: hero-fade 1s var(--ease-out) both;
+  animation-delay: calc(var(--hero-delay) + 0.3s + var(--d, 0s));
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+.hero-rule {
+  transform-origin: left center;
+  animation: hero-rule 1.2s var(--ease-expo) both;
+  animation-delay: calc(var(--hero-delay) + 0.25s);
+}
+
+@keyframes hero-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Indicateur de défilement : un trait qui descend en boucle.
+   Uniquement des translations (animées par le compositeur, sans coût pour la page). */
+.scroll-line {
+  animation: scroll-line 2.2s var(--ease-expo) infinite;
+  transform: translate3d(0, -100%, 0);
+}
+
+@keyframes scroll-line {
+  0% {
+    transform: translate3d(0, -100%, 0);
+  }
+  50% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+/* Sculpture : la version statique s'efface quand la 3D est prête. */
+.sculpture-fallback {
+  background:
+    radial-gradient(circle at 36% 32%, rgb(var(--cloud) / 0.45) 0%, rgb(var(--cloud) / 0.12) 16%, transparent 34%),
+    radial-gradient(circle at 50% 50%, #2c5c7e 0%, #183d57 46%, #0a1d2b 66%, transparent 70%),
+    radial-gradient(circle at 50% 50%, transparent 62%, rgb(var(--lime) / 0.35) 68%, transparent 72%);
+  border-radius: 46% 54% 52% 48% / 50% 44% 56% 50%;
+  filter: blur(0.5px);
+  transition: opacity 1.2s var(--ease-out);
+}
+
+.sculpture-canvas {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out);
+}
+
+.sculpture.is-ready .sculpture-canvas {
+  opacity: 1;
+}
+
+.sculpture.is-ready .sculpture-fallback {
+  opacity: 0;
+}
+
+/* ===========================================================================
+   Curseur personnalisé (souris uniquement).
+   =========================================================================== */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+html.has-cursor input,
+html.has-cursor textarea,
+html.has-cursor select,
+html.has-cursor [contenteditable="true"] {
+  cursor: auto !important;
+}
+
+.cursor-dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 9999px;
+  background: var(--c-lime);
+  box-shadow: 0 0 0 1px var(--c-navy);
+  transition:
+    width 0.35s var(--ease-out),
+    height 0.35s var(--ease-out),
+    margin 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    opacity 0.25s ease;
+}
+
+.cursor[data-state="link"] .cursor-dot {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  background: rgb(var(--lime) / 0.12);
+  box-shadow:
+    inset 0 0 0 1.5px var(--c-lime),
+    0 0 0 1px rgb(var(--navy) / 0.55);
+}
+
+.cursor[data-state="view"] .cursor-dot {
+  width: 78px;
+  height: 78px;
+  margin: -39px 0 0 -39px;
+}
+
+.cursor[data-state="hidden"] .cursor-dot {
+  opacity: 0;
+}
+
+.cursor-label {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s var(--ease-out);
+}
+
+.cursor[data-state="view"] .cursor-label {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.08s;
+}
+
+/* ===========================================================================
+   Volet de transition entre les pages.
+   =========================================================================== */
+.page-veil {
+  visibility: hidden;
+}
+
+/* ===========================================================================
+   Fonds : un par page, plus de trame à lignes.
+   =========================================================================== */
+
+/* Grain très léger (bruit SVG en tuile, calculé une fois). */
+.bg-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Halo derrière la 3D du hero (teinte claire de la palette, très diluée). */
+.bg-halo {
+  background-image: radial-gradient(60% 55% at 68% 42%, rgb(var(--cloud) / 0.09) 0%, rgb(var(--cloud) / 0.03) 45%, transparent 72%);
+}
+
+/* Trame de points (Creative Lab). */
+.bg-dots {
+  background-image: radial-gradient(rgb(var(--cloud) / 0.14) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+}
+
+/* Mot en contour, en arrière-plan d'une section. */
+.watermark {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Si la page se termine déjà par l'appel au contact, le pied de page ne le répète pas. */
+main:has(> .home-cta:last-child, > .page-closing:last-child) ~ footer .footer-cta {
+  display: none;
+}
+
+main:has(> .home-cta:last-child, > .page-closing:last-child) ~ footer .footer-cta + div {
+  margin-top: 0;
+}
+
+/* Découpe en biais vers la section suivante (pages de détail). */
+.cut-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6vw), 0 100%);
+}
+
+/* ===========================================================================
+   Apparitions au défilement.
+   <InView> ajoute .is-in quand le bloc entre dans l'écran ; ses enfants
+   .rv apparaissent en cascade (--d), les titres découpés montent mot à mot.
+   Sans JS (pas de classe .js), tout reste visible.
+   =========================================================================== */
+.js .rv {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 1.1s var(--ease-out);
+  transition-delay: var(--d, 0s);
+}
+
+.js .is-in .rv,
+.js .rv.is-in {
   opacity: 1;
   transform: none;
 }
 
-/* ---------------------------------------------------------------------------
-   Fond animé : flottement continu de chaque forme.
-   --------------------------------------------------------------------------- */
-@keyframes float {
-  from {
-    transform: translateY(-14px) rotate(0deg);
-  }
-  to {
-    transform: translateY(16px) rotate(7deg);
-  }
+.split-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Marge pour les accents (Ê) et les jambages, que le masque couperait. */
+  padding: 0.14em 0 0.1em;
+  margin: -0.14em 0 -0.1em;
 }
 
-.bg-float {
-  animation: float var(--dur, 8s) ease-in-out var(--delay, 0s) infinite alternate;
+.split-i {
+  display: inline-block;
 }
 
-.bg-parallax {
-  transform: translate3d(calc(var(--mx, 0) * var(--k) * 1px), calc(var(--my, 0) * var(--k) * 1px), 0);
-  transition: transform 0.5s ease-out;
+.js .split-i {
+  transform: translate3d(0, 112%, 0) skewY(6deg);
+  transition: transform 1.05s var(--ease-out);
+  transition-delay: calc(var(--d, 0s) + var(--w, 0) * 55ms);
 }
 
-/* Cartes projet */
-.project-card {
+.js .is-in .split-i {
+  transform: none;
+}
+
+/* Titres du haut de page : montée au chargement, sans masque (peints tout de suite). */
+.split-load {
+  display: inline-block;
+  animation: hero-letter 1.1s var(--ease-out) both;
+  animation-delay: calc(var(--hero-delay) + var(--w, 0) * 55ms);
+}
+
+/* Cartes de projet : légère inclinaison, zoom d'image, titre révélé. */
+.tile-media {
+  transform: perspective(1200px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg));
+}
+
+.tile-img {
+  transition: transform 1.1s var(--ease-out);
+}
+
+.tile:hover .tile-img,
+.tile:focus-visible .tile-img {
+  transform: scale(1.06);
+}
+
+.tile-reveal {
+  transform: translate3d(0, 101%, 0);
+  transition: transform 0.6s var(--ease-out);
+}
+
+.tile:hover .tile-reveal,
+.tile:focus-visible .tile-reveal {
+  transform: none;
+}
+
+/* Expertise : le mot s'élargit (axe de largeur d'Archivo) au survol. */
+.exp-word {
+  font-stretch: 80%;
   transition:
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    font-stretch 0.7s var(--ease-out),
+    color 0.4s ease,
+    transform 0.7s var(--ease-out);
 }
 
-.project-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.22);
+@media (hover: hover) and (min-width: 1024px) {
+  .exp-cell:hover .exp-word {
+    font-stretch: 98%;
+    color: var(--c-lime);
+    transform: translateX(0.12em);
+  }
 }
 
-.project-card img {
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+/* Bandeau qui défile en boucle (Creative Lab). */
+.marquee-track {
+  animation: marquee 38s linear infinite;
 }
 
-.project-card:hover img {
-  transform: scale(1.02);
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* Creative Lab : établi de spécimens.
+   Mobile et tablette : rangée qui glisse au doigt. Ordinateur : la rangée est
+   déplacée par GSAP (section figée). Mode réduit sur ordinateur : grille. */
+.lab-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0.5rem clamp(1.25rem, 4vw, 3rem) 1.5rem;
+  scrollbar-width: thin;
+}
+
+.lab-specimen {
+  flex: 0 0 auto;
+  width: 78vw;
+  aspect-ratio: 4 / 5;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+  .lab-specimen {
+    width: 44vw;
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .lab-track {
+    overflow: visible;
+    gap: 4vw;
+    padding-right: 12vw;
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-motion="reduced"] .lab-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .js .reveal {
-    opacity: 1;
+  html[data-motion="reduced"] .lab-specimen {
+    width: auto;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin-top: 0;
     transform: none;
   }
+}
+
+/* Emplacements vides du Creative Lab : trame hachurée et repères d'angle. */
+.lab-slot {
+  background-image: repeating-linear-gradient(-45deg, rgb(var(--cloud) / 0.035) 0 1px, transparent 1px 14px);
+}
+
+.lab-corner {
+  transition: transform 0.5s var(--ease-out);
+}
+
+.lab-slot:hover .lab-corner {
+  transform: scale(1.8);
+}
+
+/* ===========================================================================
+   Mode « Animations réduites » : une version calme, pas un site figé.
+   Les fondus restent, les déplacements et les boucles disparaissent.
+   =========================================================================== */
+html[data-motion="reduced"] .split-load,
+html[data-motion="reduced"] .hero-letter,
+html[data-motion="reduced"] .hero-rule {
+  animation: none;
+}
+
+html[data-motion="reduced"] .hero-fade {
+  animation-name: fade-only;
+  animation-duration: 0.6s;
+}
+
+html[data-motion="reduced"] .scroll-line {
+  animation: none;
+  transform: none;
+}
+
+@keyframes fade-only {
+  from {
+    opacity: 0;
+  }
+}
+
+html[data-motion="reduced"] .rv,
+html[data-motion="reduced"] .split-i {
+  transform: none !important;
+}
+
+html.js[data-motion="reduced"] .split-i {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+html.js[data-motion="reduced"] .is-in .split-i {
+  opacity: 1;
+}
+
+html[data-motion="reduced"] .tile-media,
+html[data-motion="reduced"] .exp-word,
+html[data-motion="reduced"] .exp-cell:hover .exp-word {
+  transform: none;
+}
+
+html[data-motion="reduced"] .tile-img {
+  transition-duration: 0.4s;
+}
+
+html[data-motion="reduced"] .tile:hover .tile-img {
+  transform: none;
+}
+
+/* Effets lourds désactivés en mode réduit : index non collant. */
+html[data-motion="reduced"] .sticky-index {
+  position: static;
+}
+
+html[data-motion="reduced"] .marquee-track {
+  animation: none;
+}
+
+html[data-motion="reduced"] .cursor-dot,
+html[data-motion="reduced"] .btn-arrow {
+  transition-duration: 0.15s;
 }

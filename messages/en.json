@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "siteName": "Celso Tounkara®",
+    "homeTitle": "Celso Tounkara® · Digital Creator",
+    "homeDescription": "Celso Tounkara, digital creator based in Conakry: websites, applications, UI/UX design and interactive web experiences. Design. Code. Create.",
+    "ogAlt": "Celso Tounkara®, digital creator: design, code and web experiences."
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "newTab": "opens in a new tab"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "work": "Work",
+    "services": "Services",
+    "contact": "Contact",
+    "cta": "Start a project",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "homeLink": "Celso Tounkara, back to home",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "motion": {
+    "label": "Reduce motion",
+    "short": "Motion"
+  },
+  "locale": {
+    "label": "Language",
+    "fr": "Français",
+    "en": "English"
+  },
+  "intro": {
+    "skip": "Skip",
+    "skipLabel": "Skip intro"
+  },
+  "hero": {
+    "location": "Based in Conakry",
+    "reach": "Working with clients worldwide",
+    "role": "Digital Creator",
+    "tagline": "I don't just build digital products. I create experiences.",
+    "signature": "Design. Code. Create.",
+    "ctaPrimary": "View work",
+    "ctaSecondary": "Start a project",
+    "scroll": "Scroll",
+    "sculpture": "Abstract 3D sculpture that ripples and follows the mouse",
+    "localTime": "Local time"
+  },
+  "footer": {
+    "tagline": "Digital creator. Websites, applications and web experiences designed and built end to end.",
+    "navTitle": "Navigation",
+    "contactTitle": "Contact",
+    "settingsTitle": "Preferences",
+    "rights": "All rights reserved.",
+    "backToTop": "Back to top"
+  },
+  "cursor": {
+    "view": "View"
+  },
+  "notFound": {
+    "eyebrow": "Error 404",
+    "title": "Page not found.",
+    "text": "This page doesn't exist or has moved.",
+    "back": "Back to home"
+  },
+  "about": {
+    "eyebrow": "About",
+    "title": "Design and code, in the same hands.",
+    "statement": "I’m <hl>Celso Tounkara</hl>, a digital creator based in Conakry. I design and build websites, applications and web experiences, <hl>from idea to launch</hl>, for clients all over the world.",
+    "portraitAlt": "Portrait of Celso Tounkara",
+    "portraitCaption": "Conakry, Guinea",
+    "pillars": {
+      "vision": {
+        "title": "Vision",
+        "text": "Every project is designed for its business, never from a generic template. A website should look good, but above all be clear, fast and useful, even on a slow connection."
+      },
+      "method": {
+        "title": "Method",
+        "text": "We approve the design together before the first line of code. Then regular check-ins until launch, and support afterwards."
+      },
+      "reach": {
+        "title": "Anywhere",
+        "text": "Based in Conakry, I work remotely with clients all over the world."
+      }
+    },
+    "processTitle": "How we work",
+    "process": [
+      "Discovery call",
+      "Proposal",
+      "Design",
+      "Development",
+      "Launch and support"
+    ]
+  },
+  "featured": {
+    "eyebrow": "Featured work",
+    "title": "Live projects.",
+    "intro": "Products designed and built from A to Z, live today.",
+    "seeAll": "All work",
+    "view": "View",
+    "open": "View project",
+    "placeholder": "Screenshot coming soon",
+    "project": "Project",
+    "demo": "Demo",
+    "stack": "Technologies"
+  },
+  "expertise": {
+    "eyebrow": "Expertise",
+    "title": "Seven disciplines, one vision.",
+    "toolsTitle": "Tools",
+    "items": {
+      "frontend": "Fast, accessible and responsive interfaces, from mobile to large screens.",
+      "backend": "APIs, databases, accounts and payments: the part you don’t see, but that holds everything together.",
+      "uiux": "Clear user journeys and mockups approved together before the first line of code.",
+      "creativeDev": "Real-time 3D, WebGL and scroll-driven animation, in service of the message.",
+      "motion": "Transitions, micro-interactions and animated type that guide the eye.",
+      "product": "From idea to live product: features, priorities, iterations.",
+      "creativeTech": "AI, installable apps, QR codes, mobile money: technology that serves people."
+    }
+  },
+  "lab": {
+    "eyebrow": "Creative Lab",
+    "title": "Creative Lab",
+    "intro": "Experiments: 3D, animation, interface concepts, prototypes and personal projects.",
+    "empty": "Open slot",
+    "soon": "Coming soon",
+    "open": "Open",
+    "categories": {
+      "3d": "3D",
+      "motion": "Animation",
+      "interface": "Interface concept",
+      "prototype": "Prototype",
+      "personal": "Personal project"
+    }
+  },
+  "cta": {
+    "eyebrow": "Contact",
+    "line1": "Got a project in mind?",
+    "line2": "Let’s talk.",
+    "text": "Free 30-minute discovery call, no strings attached.",
+    "primary": "Start a project",
+    "secondary": "Book a call",
+    "orWrite": "Or email me"
+  },
+  "work": {
+    "metaTitle": "Work",
+    "metaDescription": "Projects designed and built by Celso Tounkara: TrouveTout224, KARAN, PassPay, La Fête des Couleurs, plus demo websites.",
+    "eyebrow": "Work",
+    "title": "Work",
+    "intro": "Live projects first, then demos: demonstration websites designed from A to Z, with no real client.",
+    "count": "{count, plural, one {# project} other {# projects}}",
+    "filterLabel": "Filter work",
+    "all": "All",
+    "projects": "Projects",
+    "demos": "Demos",
+    "projectsTitle": "Live projects",
+    "projectsIntro": "Real products, designed and built from A to Z, live today.",
+    "demosTitle": "Demos",
+    "demosIntro": "Demonstration projects: concepts designed and built from A to Z to show what’s possible. They are not real clients.",
+    "chapter": "Chapter {n}",
+    "colProject": "Project",
+    "colDomain": "Field"
+  },
+  "project": {
+    "back": "All work",
+    "visit": "Visit website",
+    "visitDemo": "View the demo",
+    "domain": "Field",
+    "role": "My role",
+    "stack": "Technologies",
+    "site": "Website",
+    "about": "The project",
+    "features": "Key features",
+    "gallery": "Screenshots",
+    "placeholder": "Screenshot coming soon",
+    "demoBadge": "Demo",
+    "projectBadge": "Live project",
+    "demoNotice": "Demonstration project: designed and built from A to Z to show what I can do. It is not a real client.",
+    "prev": "Previous project",
+    "next": "Next project",
+    "position": "Project {index} of {total}",
+    "coverAlt": "Screenshot of the {name} website",
+    "sheet": "Fact sheet"
+  },
+  "services": {
+    "metaTitle": "Services and pricing",
+    "metaDescription": "Websites, applications, UI/UX, digital products and interactive web experiences. Clear pricing in GNF, from a 700,000 GNF landing page to custom projects.",
+    "eyebrow": "Services",
+    "title": "Services and pricing",
+    "intro": "A clear project, from the first call to launch: services linked to packages with upfront pricing.",
+    "servicesTitle": "What I do",
+    "servicesIntro": "Six services, each linked to the packages that cover it.",
+    "plansLabel": "Packages",
+    "allPlans": "Included in every package",
+    "formatsTitle": "What I build",
+    "formatsIntro": "Four kinds of projects, from a showcase website to a complete platform.",
+    "pricingTitle": "Pricing",
+    "pricingIntro": "Packages in Guinean francs (GNF), suited to every need.",
+    "from": "From",
+    "popular": "Most popular",
+    "planCta": "Let’s talk",
+    "conditionsTitle": "Terms",
+    "conditions": {
+      "deposit": "50% deposit when the project starts.",
+      "hosting": "Hosting included for 1 year, in every package.",
+      "revisions": "7 days of unlimited changes after delivery.",
+      "domain": "Domain name paid by the client: I buy it and set it up for you.",
+      "maintenance": "Optional maintenance: {price} GNF per month."
+    },
+    "includedTitle": "Always included",
+    "includedIntro": "The fundamentals of a professional website, in every project.",
+    "processTitle": "Process",
+    "processIntro": "Five steps, regular check-ins, no surprises.",
+    "toc": "Contents",
+    "formatsLead": "I build",
+    "formatsSep": ",",
+    "formatsLast": " and"
+  },
+  "contact": {
+    "metaTitle": "Contact",
+    "metaDescription": "Book a free 30-minute discovery call, message on WhatsApp or email Celso Tounkara, digital creator based in Conakry.",
+    "eyebrow": "Contact",
+    "title": "Let’s work together.",
+    "intro": "A website, an app or an idea that’s still taking shape: let’s talk. I usually reply within the day.",
+    "channelsTitle": "Reach me",
+    "channels": {
+      "calendly": {
+        "title": "Book a call",
+        "text": "Free 30-minute discovery call.",
+        "action": "Pick a time"
+      },
+      "whatsapp": {
+        "title": "Message on WhatsApp",
+        "action": "Open the chat"
+      },
+      "email": {
+        "title": "Send an email",
+        "action": "Write a message"
+      }
+    },
+    "form": {
+      "title": "Write to me.",
+      "intro": "A few lines are enough to get started.",
+      "name": "Name",
+      "namePh": "Your name",
+      "email": "Email",
+      "emailPh": "you@example.com",
+      "type": "Project type",
+      "typePh": "Choose a project type",
+      "types": {
+        "landing": "Landing page",
+        "portfolio": "Portfolio",
+        "showcase": "Showcase website",
+        "shop": "Online store",
+        "app": "Web application",
+        "platform": "Custom platform",
+        "other": "Other"
+      },
+      "budget": "Budget",
+      "budgetPh": "Choose a range",
+      "budgets": {
+        "lt1": "Under 1,000,000 GNF",
+        "b1to3": "1,000,000 to 3,000,000 GNF",
+        "b3to8": "3,000,000 to 8,000,000 GNF",
+        "gt8": "Over 8,000,000 GNF",
+        "unknown": "Not sure yet"
+      },
+      "message": "Message",
+      "messagePh": "Tell me about your project, your goals and your timeline.",
+      "submit": "Prepare the email",
+      "successTitle": "Your email is ready.",
+      "successText": "It opens in your mail app: all that’s left is to send it. Nothing opened? Write to me at {email}.",
+      "again": "Back to the form",
+      "privacy": "Your details are only used to reply to you."
+    },
+    "closing": {
+      "marquee": "Let’s create something together",
+      "title": "Talk soon."
+    }
+  }
+}

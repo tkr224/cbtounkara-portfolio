@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "siteName": "Celso Tounkara®",
+    "homeTitle": "Celso Tounkara® · Digital Creator",
+    "homeDescription": "Celso Tounkara, digital creator basé à Conakry : sites web, applications, design UI/UX et expériences web interactives. Design. Code. Create.",
+    "ogAlt": "Celso Tounkara®, digital creator : design, code et expériences web."
+  },
+  "common": {
+    "skipToContent": "Aller au contenu",
+    "newTab": "s'ouvre dans un nouvel onglet"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "home": "Accueil",
+    "work": "Réalisations",
+    "services": "Services",
+    "contact": "Contact",
+    "cta": "Démarrer un projet",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "homeLink": "Celso Tounkara, retour à l'accueil",
+    "menu": "Menu",
+    "close": "Fermer"
+  },
+  "motion": {
+    "label": "Réduire les animations",
+    "short": "Animations"
+  },
+  "locale": {
+    "label": "Langue",
+    "fr": "Français",
+    "en": "English"
+  },
+  "intro": {
+    "skip": "Passer",
+    "skipLabel": "Passer l'introduction"
+  },
+  "hero": {
+    "location": "Basé à Conakry",
+    "reach": "Projets partout dans le monde",
+    "role": "Digital Creator",
+    "tagline": "Je ne construis pas seulement des produits numériques. Je crée des expériences.",
+    "signature": "Design. Code. Create.",
+    "ctaPrimary": "Voir les réalisations",
+    "ctaSecondary": "Démarrer un projet",
+    "scroll": "Défiler",
+    "sculpture": "Sculpture abstraite en 3D qui ondule et suit le mouvement de la souris",
+    "localTime": "Heure locale"
+  },
+  "footer": {
+    "tagline": "Digital creator. Sites, applications et expériences web pensés et construits de A à Z.",
+    "navTitle": "Navigation",
+    "contactTitle": "Contact",
+    "settingsTitle": "Préférences",
+    "rights": "Tous droits réservés.",
+    "backToTop": "Haut de page"
+  },
+  "cursor": {
+    "view": "Voir"
+  },
+  "notFound": {
+    "eyebrow": "Erreur 404",
+    "title": "Page introuvable.",
+    "text": "Cette page n'existe pas ou a changé d'adresse.",
+    "back": "Retour à l'accueil"
+  },
+  "about": {
+    "eyebrow": "À propos",
+    "title": "Le design et le code, dans les mêmes mains.",
+    "statement": "Je suis <hl>Celso Tounkara</hl>, digital creator basé à Conakry. Je conçois et je développe des sites, des applications et des expériences web, <hl>de l’idée à la mise en ligne</hl>, pour des clients partout dans le monde.",
+    "portraitAlt": "Portrait de Celso Tounkara",
+    "portraitCaption": "Conakry, Guinée",
+    "pillars": {
+      "vision": {
+        "title": "Vision",
+        "text": "Chaque projet est dessiné pour son activité, jamais à partir d’un modèle générique. Un site doit être beau, mais surtout clair, rapide et utile, même avec une connexion limitée."
+      },
+      "method": {
+        "title": "Méthode",
+        "text": "Le design se valide ensemble avant la première ligne de code. Ensuite, des points d’étape réguliers jusqu’à la mise en ligne, et un suivi après."
+      },
+      "reach": {
+        "title": "Partout",
+        "text": "Basé à Conakry, je travaille à distance avec des clients partout dans le monde."
+      }
+    },
+    "processTitle": "Comment on travaille",
+    "process": [
+      "Appel découverte",
+      "Proposition",
+      "Design",
+      "Développement",
+      "Mise en ligne et suivi"
+    ]
+  },
+  "featured": {
+    "eyebrow": "Projets à la une",
+    "title": "Projets en ligne.",
+    "intro": "Des produits conçus et développés de A à Z, en ligne aujourd’hui.",
+    "seeAll": "Toutes les réalisations",
+    "view": "Voir",
+    "open": "Voir le projet",
+    "placeholder": "Capture à venir",
+    "project": "Projet",
+    "demo": "Démo",
+    "stack": "Technologies"
+  },
+  "expertise": {
+    "eyebrow": "Expertise",
+    "title": "Sept disciplines, un seul regard.",
+    "toolsTitle": "Outils",
+    "items": {
+      "frontend": "Interfaces rapides, accessibles et responsives, du mobile au grand écran.",
+      "backend": "API, bases de données, comptes et paiements : la partie qu’on ne voit pas, mais qui tient tout.",
+      "uiux": "Parcours clairs et maquettes validées ensemble avant la première ligne de code.",
+      "creativeDev": "3D temps réel, WebGL et animations au défilement, au service du propos.",
+      "motion": "Transitions, micro-interactions et typographie animée qui guident le regard.",
+      "product": "De l’idée au produit en ligne : fonctionnalités, priorités, itérations.",
+      "creativeTech": "IA, applications installables, QR codes, mobile money : la technologie qui rend service."
+    }
+  },
+  "lab": {
+    "eyebrow": "Creative Lab",
+    "title": "Creative Lab",
+    "intro": "Expérimentations : 3D, animations, concepts d’interfaces, prototypes et projets perso.",
+    "empty": "Emplacement libre",
+    "soon": "Bientôt",
+    "open": "Ouvrir",
+    "categories": {
+      "3d": "3D",
+      "motion": "Animation",
+      "interface": "Concept d’interface",
+      "prototype": "Prototype",
+      "personal": "Projet perso"
+    }
+  },
+  "cta": {
+    "eyebrow": "Contact",
+    "line1": "Un projet en tête ?",
+    "line2": "Parlons-en.",
+    "text": "Appel découverte gratuit de 30 minutes, sans engagement.",
+    "primary": "Démarrer un projet",
+    "secondary": "Réserver un appel",
+    "orWrite": "Ou écrivez-moi"
+  },
+  "work": {
+    "metaTitle": "Réalisations",
+    "metaDescription": "Projets conçus et développés par Celso Tounkara : TrouveTout224, KARAN, PassPay, La Fête des Couleurs, et des démos de sites.",
+    "eyebrow": "Réalisations",
+    "title": "Réalisations",
+    "intro": "Les projets en ligne d’abord, puis les démos : des sites de démonstration conçus de A à Z, sans client réel.",
+    "count": "{count, plural, one {# projet} other {# projets}}",
+    "filterLabel": "Filtrer les réalisations",
+    "all": "Tous",
+    "projects": "Projets",
+    "demos": "Démos",
+    "projectsTitle": "Projets en ligne",
+    "projectsIntro": "Des produits réels, conçus et développés de A à Z, en ligne aujourd’hui.",
+    "demosTitle": "Démos",
+    "demosIntro": "Projets de démonstration : des concepts conçus et développés de A à Z pour montrer ce qui est possible. Ce ne sont pas des clients réels.",
+    "chapter": "Chapitre {n}",
+    "colProject": "Projet",
+    "colDomain": "Domaine"
+  },
+  "project": {
+    "back": "Toutes les réalisations",
+    "visit": "Visiter le site",
+    "visitDemo": "Voir la démo",
+    "domain": "Domaine",
+    "role": "Mon rôle",
+    "stack": "Technologies",
+    "site": "Site",
+    "about": "Le projet",
+    "features": "Fonctionnalités principales",
+    "gallery": "Captures",
+    "placeholder": "Capture à venir",
+    "demoBadge": "Démo",
+    "projectBadge": "Projet en ligne",
+    "demoNotice": "Projet de démonstration : conçu et développé de A à Z pour montrer un savoir-faire. Ce n’est pas un client réel.",
+    "prev": "Projet précédent",
+    "next": "Projet suivant",
+    "position": "Projet {index} sur {total}",
+    "coverAlt": "Capture d’écran du site {name}",
+    "sheet": "Fiche"
+  },
+  "services": {
+    "metaTitle": "Services et tarifs",
+    "metaDescription": "Sites web, applications, UI/UX, produits numériques et expériences web interactives. Tarifs clairs en GNF, de la landing page à 700 000 GNF au projet sur mesure.",
+    "eyebrow": "Services",
+    "title": "Services et tarifs",
+    "intro": "Un projet clair, du premier appel à la mise en ligne : des services reliés à des forfaits affichés sans surprise.",
+    "servicesTitle": "Ce que je fais",
+    "servicesIntro": "Six services, chacun relié aux forfaits qui le couvrent.",
+    "plansLabel": "Forfaits",
+    "allPlans": "Compris dans tous les forfaits",
+    "formatsTitle": "Ce que je construis",
+    "formatsIntro": "Quatre formats de projet, du site vitrine à la plateforme complète.",
+    "pricingTitle": "Tarifs",
+    "pricingIntro": "Des forfaits en francs guinéens, adaptés à chaque besoin.",
+    "from": "Dès",
+    "popular": "Le plus choisi",
+    "planCta": "Discutons-en",
+    "conditionsTitle": "Conditions",
+    "conditions": {
+      "deposit": "Acompte de 50 % au lancement du projet.",
+      "hosting": "Hébergement offert pendant 1 an, dans tous les forfaits.",
+      "revisions": "7 jours de modifications illimitées après la livraison.",
+      "domain": "Nom de domaine à la charge du client : je m’occupe de l’acheter et de le configurer.",
+      "maintenance": "Maintenance optionnelle : {price} GNF par mois."
+    },
+    "includedTitle": "Toujours inclus",
+    "includedIntro": "Les fondamentaux d’un site professionnel, dans chaque projet.",
+    "processTitle": "Processus",
+    "processIntro": "Cinq étapes, des points réguliers, aucune surprise.",
+    "toc": "Sommaire",
+    "formatsLead": "Je construis des",
+    "formatsSep": ", des",
+    "formatsLast": " et des"
+  },
+  "contact": {
+    "metaTitle": "Contact",
+    "metaDescription": "Réservez un appel découverte gratuit de 30 minutes, écrivez sur WhatsApp ou par e-mail à Celso Tounkara, digital creator à Conakry.",
+    "eyebrow": "Contact",
+    "title": "Travaillons ensemble.",
+    "intro": "Un site, une application ou une idée encore floue : parlons-en. Je réponds généralement dans la journée.",
+    "channelsTitle": "Me joindre",
+    "channels": {
+      "calendly": {
+        "title": "Réserver un appel",
+        "text": "Appel découverte gratuit de 30 minutes.",
+        "action": "Choisir un créneau"
+      },
+      "whatsapp": {
+        "title": "Écrire sur WhatsApp",
+        "action": "Ouvrir la conversation"
+      },
+      "email": {
+        "title": "Envoyer un e-mail",
+        "action": "Écrire un message"
+      }
+    },
+    "form": {
+      "title": "Écrivez-moi.",
+      "intro": "Quelques lignes suffisent pour commencer.",
+      "name": "Nom",
+      "namePh": "Votre nom",
+      "email": "E-mail",
+      "emailPh": "vous@exemple.com",
+      "type": "Type de projet",
+      "typePh": "Choisissez un type de projet",
+      "types": {
+        "landing": "Landing page",
+        "portfolio": "Portfolio",
+        "showcase": "Site vitrine",
+        "shop": "Boutique en ligne",
+        "app": "Application web",
+        "platform": "Plateforme sur mesure",
+        "other": "Autre"
+      },
+      "budget": "Budget",
+      "budgetPh": "Choisissez une fourchette",
+      "budgets": {
+        "lt1": "Moins de 1 000 000 GNF",
+        "b1to3": "De 1 000 000 à 3 000 000 GNF",
+        "b3to8": "De 3 000 000 à 8 000 000 GNF",
+        "gt8": "Plus de 8 000 000 GNF",
+        "unknown": "Je ne sais pas encore"
+      },
+      "message": "Message",
+      "messagePh": "Parlez-moi de votre projet, de vos objectifs et de vos délais.",
+      "submit": "Préparer l’e-mail",
+      "successTitle": "Votre e-mail est prêt.",
+      "successText": "Il s’ouvre dans votre messagerie : il ne reste qu’à l’envoyer. Rien ne s’ouvre ? Écrivez-moi à {email}.",
+      "again": "Revenir au formulaire",
+      "privacy": "Vos informations servent uniquement à vous répondre."
+    },
+    "closing": {
+      "marquee": "Créons quelque chose ensemble",
+      "title": "À très vite."
+    }
+  }
+}
