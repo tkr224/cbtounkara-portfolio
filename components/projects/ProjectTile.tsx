@@ -1,10 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { Link } from "@/i18n/navigation";
 import { gsap } from "@/lib/gsap";
 import { hasFinePointer, onIdle, useReducedMotion } from "@/lib/motion";
+import type { Film } from "@/data/projects";
+import { LiveShot } from "./LiveShot";
 import { PlaceholderLabel, ProjectPlaceholder } from "./ProjectPlaceholder";
 
 export type TileData = {
@@ -13,6 +14,10 @@ export type TileData = {
   domain: string;
   summary: string;
   cover: string | null;
+  film?: Film;
+  portrait?: Film & { cover: string };
+  /** Autre capture, pour les petits cadres. */
+  detail?: string | null;
   stack: string[];
   kindLabel: string;
   isDemo: boolean;
@@ -105,14 +110,7 @@ export function ProjectTile({ project, index, aspect = "aspect-[4/3]", sizes, la
         <div ref={parallaxRef} className="absolute inset-[-6%_0]">
           <div className="tile-img absolute inset-0">
             {project.cover ? (
-              <Image
-                src={project.cover}
-                alt=""
-                fill
-                priority={priority}
-                sizes={sizes}
-                className="object-cover object-left-top"
-              />
+              <LiveShot cover={project.cover} film={project.film} sizes={sizes} priority={priority} />
             ) : (
               <ProjectPlaceholder name={project.name} />
             )}

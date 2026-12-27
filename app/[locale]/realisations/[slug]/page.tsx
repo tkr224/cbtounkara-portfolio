@@ -9,6 +9,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { confirmed, domainOf, getProject, PROJECTS } from "@/data/projects";
 import { InView } from "@/components/motion/InView";
 import { SplitText } from "@/components/motion/SplitText";
+import { LiveShot } from "@/components/projects/LiveShot";
 import { PlaceholderLabel, ProjectPlaceholder } from "@/components/projects/ProjectPlaceholder";
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
@@ -117,18 +118,11 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </header>
 
-      {/* Grand visuel bord à bord, à cheval sur la découpe. */}
-      <div className="hero-fade relative -mt-[6vw]" style={delay(0.05)}>
-        <div className="relative mx-auto aspect-[4/3] w-full max-w-[1920px] overflow-hidden bg-navy md:aspect-[21/9]">
+      {/* Le site en mouvement, en entier, à cheval sur la découpe. */}
+      <div className="hero-fade relative bg-cloud pt-6 md:pt-10" style={delay(0.05)}>
+        <div className="relative mx-auto aspect-[16/10] w-[94vw] max-w-[1280px] overflow-hidden bg-navy shadow-[0_40px_80px_-40px_rgb(var(--navy)/0.6)]">
           {project.cover ? (
-            <Image
-              src={project.cover}
-              alt={t("coverAlt", { name: project.name })}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-left-top"
-            />
+            <LiveShot cover={project.cover} film={project.film} alt={t("coverAlt", { name: project.name })} sizes="(min-width: 1360px) 1280px, 94vw" priority />
           ) : (
             <>
               <ProjectPlaceholder name={project.name} />

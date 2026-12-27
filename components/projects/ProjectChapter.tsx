@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { TileData } from "./ProjectTile";
+import { LiveShot } from "./LiveShot";
 import { PlaceholderLabel, ProjectPlaceholder } from "./ProjectPlaceholder";
 
 export type ChapterLabels = { view: string; open: string; placeholder: string; stack: string; chapter: string };
@@ -17,6 +18,7 @@ function Visual({
   position = "object-left-top",
   label,
   showName = true,
+  shot = "wide",
 }: {
   project: TileData;
   sizes: string;
@@ -24,12 +26,19 @@ function Visual({
   position?: string;
   label: string;
   showName?: boolean;
+  /** Cadre large, vertical (film mobile si le projet en a un) ou détail fixe. */
+  shot?: "wide" | "portrait" | "detail";
 }) {
+  const media = shot === "portrait" && project.portrait ? { cover: project.portrait.cover, film: project.portrait } : { cover: project.cover, film: project.film };
   return (
     <div className={`relative overflow-hidden bg-navy ${className}`}>
       <div className="tile-img absolute inset-0">
-        {project.cover ? (
-          <Image src={project.cover} alt="" fill sizes={sizes} className={`object-cover ${position}`} />
+        {media.cover ? (
+          shot === "detail" ? (
+            <Image src={project.detail ?? media.cover} alt="" fill sizes={sizes} className={`object-cover ${position}`} />
+          ) : (
+            <LiveShot cover={media.cover} film={media.film} sizes={sizes} position={position} />
+          )
         ) : (
           <ProjectPlaceholder name={project.name} showName={showName} />
         )}
@@ -98,7 +107,7 @@ export function ProjectChapter({ project, index, labels }: Props) {
   if (variant === 0) {
     return (
       <article data-nav="dark" className="theme-dark bg-navy text-cloud">
-        {visualLink(<Visual project={project} sizes="100vw" className="aspect-[4/3] md:aspect-[21/9]" label={labels.placeholder} />)}
+        {visualLink(<Visual project={project} sizes="100vw" className="aspect-[16/10] md:aspect-[2/1]" label={labels.placeholder} />)}
         <div className="container-x py-10 md:py-14">
           {label(true)}
           <h3 className="mt-4 font-display text-[clamp(2.5rem,11vw,10.5rem)] font-black uppercase leading-[0.85] tracking-[-0.045em]" style={{ fontStretch: "78%" }}>
@@ -136,7 +145,7 @@ export function ProjectChapter({ project, index, labels }: Props) {
             <OpenLink slug={project.slug} label={labels.open} />
           </div>
           <div className="lg:col-span-5 lg:col-start-8">
-            {visualLink(<Visual project={project} sizes="(min-width: 1024px) 40vw, 100vw" className="aspect-[4/5]" label={labels.placeholder} />)}
+            {visualLink(<Visual project={project} sizes="(min-width: 1024px) 40vw, 100vw" className="aspect-[4/5]" shot="portrait" label={labels.placeholder} />)}
           </div>
         </div>
       </article>
@@ -159,7 +168,7 @@ export function ProjectChapter({ project, index, labels }: Props) {
             <span aria-hidden="true" className="watermark hidden text-right font-display text-[13vw] font-black uppercase leading-none tracking-[-0.05em] text-cloud/70 lg:block" style={{ fontStretch: "80%" }}>
               {left}
             </span>
-            {visualLink(<Visual project={project} sizes="(min-width: 1024px) 30vw, 100vw" className="aspect-[4/5] lg:w-[30vw]" label={labels.placeholder} showName={false} />)}
+            {visualLink(<Visual project={project} sizes="(min-width: 1024px) 30vw, 100vw" className="aspect-[4/5] lg:w-[30vw]" shot="portrait" label={labels.placeholder} showName={false} />)}
             <span aria-hidden="true" className="watermark hidden font-display text-[13vw] font-black uppercase leading-none tracking-[-0.05em] text-cloud/70 lg:block" style={{ fontStretch: "80%" }}>
               {right}
             </span>
@@ -178,9 +187,9 @@ export function ProjectChapter({ project, index, labels }: Props) {
     <article data-nav="light" className="bg-cloud py-20 text-navy md:py-28">
       <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-8">
         <div className="relative lg:col-span-8">
-          {visualLink(<Visual project={project} sizes="(min-width: 1024px) 62vw, 100vw" className="aspect-[16/11]" label={labels.placeholder} />)}
+          {visualLink(<Visual project={project} sizes="(min-width: 1024px) 62vw, 100vw" className="aspect-[16/10]" label={labels.placeholder} />)}
           <div aria-hidden="true" className="relative -mt-16 ml-auto w-[46%] border-[6px] border-cloud shadow-[0_30px_60px_-30px_rgb(var(--navy)/0.5)] md:-mt-28 md:w-[38%] lg:absolute lg:-bottom-16 lg:-right-14 lg:mt-0 lg:w-[34%]">
-            <Visual project={project} sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-square" position="object-center" label={labels.placeholder} />
+            <Visual project={project} sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-square" position="object-left-top" shot="detail" label={labels.placeholder} />
           </div>
         </div>
         <div className="lg:col-span-4 lg:pl-10 lg:pt-6">

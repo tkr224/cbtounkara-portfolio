@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { gsap } from "@/lib/gsap";
 import { hasFinePointer, useReducedMotion } from "@/lib/motion";
+import { LiveShot } from "./LiveShot";
 import type { TileData } from "./ProjectTile";
 
 type Props = {
@@ -96,20 +97,15 @@ export function DemoIndex({ demos, startIndex, labels }: Props) {
         <div
           ref={previewRef}
           aria-hidden="true"
-          className={`pointer-events-none fixed left-0 top-0 z-40 hidden aspect-[4/3] w-[300px] overflow-hidden bg-navy shadow-[0_30px_60px_-20px_rgb(var(--navy)/0.6)] transition-[opacity,scale] duration-300 lg:block ${
+          className={`pointer-events-none fixed left-0 top-0 z-40 hidden aspect-[16/10] w-[400px] overflow-hidden bg-navy shadow-[0_30px_60px_-20px_rgb(var(--navy)/0.6)] transition-[opacity,scale] duration-300 lg:block ${
             current ? "scale-100 opacity-100" : "scale-90 opacity-0"
           }`}
         >
           {demos.map((demo, i) =>
             demo.cover ? (
-              <Image
-                key={demo.slug}
-                src={demo.cover}
-                alt=""
-                fill
-                sizes="300px"
-                className={`object-cover object-left-top transition-opacity duration-300 ${hovered === i ? "opacity-100" : "opacity-0"}`}
-              />
+              <div key={demo.slug} className={`absolute inset-0 transition-opacity duration-300 ${hovered === i ? "opacity-100" : "opacity-0"}`}>
+                <LiveShot cover={demo.cover} film={demo.film} sizes="400px" active={hovered === i} />
+              </div>
             ) : null,
           )}
         </div>

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { TileData } from "@/components/projects/ProjectTile";
+import { LiveShot } from "@/components/projects/LiveShot";
 import { PlaceholderLabel, ProjectPlaceholder } from "@/components/projects/ProjectPlaceholder";
 
 type Props = {
@@ -75,10 +75,10 @@ export function FeaturedIndex({ projects, labels, seeAll }: Props) {
               data-cursor-label={labels.view}
               className="tile group block focus-visible:outline-offset-8"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-navy">
+              <div className="relative aspect-[16/10] overflow-hidden bg-navy">
                 <div className="tile-img absolute inset-0">
                   {p.cover ? (
-                    <Image src={p.cover} alt="" fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover object-left-top" />
+                    <LiveShot cover={p.cover} film={p.film} sizes="(min-width: 1024px) 55vw, 100vw" />
                   ) : (
                     <ProjectPlaceholder name={p.name} />
                   )}

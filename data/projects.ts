@@ -17,6 +17,9 @@ export type Localized = { fr: string; en: string };
 
 export type ProjectKind = "project" | "demo";
 
+/** `src` : 1280 px ; `small` : version légère pour téléphone et petits cadres. */
+export type Film = { src: string; small: string };
+
 export type Project = {
   slug: string;
   name: string;
@@ -36,6 +39,10 @@ export type Project = {
   slogan?: Localized;
   /** Capture principale dans /public. `null` : emplacement neutre en attendant. */
   cover: string | null;
+  /** Films de navigation (muets, en boucle). Le premier plan est l'image de `cover`. */
+  film: Film;
+  /** Version mobile (4:5) pour les cadres verticaux, si elle existe. */
+  portrait?: Film & { cover: string };
   /** Captures supplémentaires de la page de détail. `null` : emplacement neutre. */
   gallery: (string | null)[];
 };
@@ -43,6 +50,16 @@ export type Project = {
 const ROLE_DESIGN_DEV: Localized = {
   fr: "Conception, design et développement",
   en: "Concept, design and development",
+};
+
+const media = (slug: string, portrait = false) => {
+  const base = `/projects/2026/${slug}`;
+  return {
+    cover: `${base}.webp`,
+    film: { src: `${base}.mp4`, small: `${base}-sm.mp4` },
+    ...(portrait && { portrait: { cover: `${base}-mobile.webp`, src: `${base}-mobile.mp4`, small: `${base}-mobile.mp4` } }),
+    gallery: [`${base}-1.webp`, `${base}-2.webp`],
+  };
 };
 
 export const PROJECTS: Project[] = [
@@ -72,8 +89,7 @@ export const PROJECTS: Project[] = [
       { fr: "Connexion avec Google", en: "Sign in with Google" },
     ],
     stack: ["Next.js 14", "TypeScript", "Tailwind CSS", "Node.js", "Express", "Prisma", "PostgreSQL", "Cloudinary", "Netlify", "Railway"],
-    cover: "/projects/trouvetout224.jpg",
-    gallery: [null, null],
+    ...media("trouvetout224"),
   },
   {
     slug: "karan",
@@ -101,8 +117,7 @@ export const PROJECTS: Project[] = [
       { fr: "Installable comme une application", en: "Installable as an app" },
     ],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Gemini API"],
-    cover: null,
-    gallery: [null, null],
+    ...media("karan", true),
   },
   {
     slug: "passpay",
@@ -126,8 +141,7 @@ export const PROJECTS: Project[] = [
       { fr: "Paiement par mobile money", en: "Mobile money payment" },
     ],
     stack: ["HTML", "CSS", "JavaScript", "Vercel"],
-    cover: null,
-    gallery: [null, null],
+    ...media("passpay", true),
   },
   {
     slug: "fete-des-couleurs",
@@ -151,8 +165,7 @@ export const PROJECTS: Project[] = [
       { fr: "Données et photos stockées sur Vercel", en: "Data and photos stored on Vercel" },
     ],
     stack: ["Next.js", "Vercel"],
-    cover: "/projects/fete-des-couleurs.webp",
-    gallery: [null, null],
+    ...media("fete-des-couleurs"),
   },
   {
     slug: "doigtee",
@@ -180,8 +193,7 @@ export const PROJECTS: Project[] = [
       { fr: "Installable comme une application", en: "Installable as an app" },
     ],
     stack: ["JavaScript", "HTML", "CSS", "Supabase", "Vercel"],
-    cover: "/projects/doigtee.webp",
-    gallery: ["/projects/doigtee-lecons.webp", "/projects/doigtee-jeux.webp"],
+    ...media("doigtee"),
   },
   {
     slug: "pres-dici",
@@ -209,8 +221,7 @@ export const PROJECTS: Project[] = [
       { fr: "Installable comme une application", en: "Installable as an app" },
     ],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Mapbox", "Vercel"],
-    cover: "/projects/pres-dici.webp",
-    gallery: [],
+    ...media("pres-dici", true),
   },
 
   // ——— Démos : projets de démonstration, pas de clients réels ———
@@ -236,8 +247,7 @@ export const PROJECTS: Project[] = [
       { fr: "Infos pratiques", en: "Practical information" },
     ],
     stack: TO_CONFIRM,
-    cover: "/projects/kora.jpg",
-    gallery: [null, null],
+    ...media("kora-festival"),
   },
   {
     slug: "tt-station",
@@ -259,8 +269,7 @@ export const PROJECTS: Project[] = [
       { fr: "Commande via WhatsApp", en: "Ordering via WhatsApp" },
     ],
     stack: TO_CONFIRM,
-    cover: "/projects/tt-station.jpg",
-    gallery: [null, null],
+    ...media("tt-station"),
   },
   {
     slug: "groupe-nimba",
@@ -282,8 +291,7 @@ export const PROJECTS: Project[] = [
       { fr: "3 pôles d'activité : BTP, immobilier, import-export", en: "3 divisions: construction, real estate, import-export" },
     ],
     stack: TO_CONFIRM,
-    cover: "/projects/nimba.jpg",
-    gallery: [null, null],
+    ...media("groupe-nimba"),
   },
   {
     slug: "le-baobab",
@@ -307,8 +315,7 @@ export const PROJECTS: Project[] = [
       { fr: "Réservation de table", en: "Table booking" },
     ],
     stack: TO_CONFIRM,
-    cover: "/projects/baobab.jpg",
-    gallery: [null, null],
+    ...media("le-baobab"),
   },
   {
     slug: "serenite-spa",
@@ -327,8 +334,7 @@ export const PROJECTS: Project[] = [
     role: ROLE_DESIGN_DEV,
     features: TO_CONFIRM,
     stack: TO_CONFIRM,
-    cover: "/projects/serenite-spa.jpg",
-    gallery: [null, null],
+    ...media("serenite-spa"),
   },
 ];
 
