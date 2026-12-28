@@ -6,11 +6,10 @@ import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { NAV_ITEMS } from "@/lib/site";
 import { lockScroll } from "@/lib/scroll";
-import { BrandName } from "./BrandName";
 import { LocaleSwitch } from "./LocaleSwitch";
+import { Logo } from "./Logo";
 import { MotionToggle } from "./MotionToggle";
 
-const index = (i: number) => String(i + 1).padStart(2, "0");
 export type Tone = "dark" | "light";
 
 /**
@@ -60,7 +59,6 @@ export function Nav({ locale }: { locale: Locale }) {
   const dark = tone === "dark";
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const current = Math.max(0, NAV_ITEMS.findIndex((item) => isActive(item.href)));
 
   // Referme le menu à chaque changement de page ou de langue.
   useEffect(() => setOpen(false), [pathname, locale]);
@@ -84,37 +82,32 @@ export function Nav({ locale }: { locale: Locale }) {
   return (
     <header
       data-tone={tone}
-      className={`${dark ? "theme-dark bg-navy text-cloud border-cloud/10" : "bg-cloud text-navy border-navy/10"} fixed inset-x-0 top-0 z-50 h-nav border-b transition-colors duration-500`}
+      className={`${dark ? "theme-dark bg-encre text-papier border-papier/10" : "bg-papier text-encre border-encre/10"} entete fixed inset-x-0 top-0 z-50 h-nav border-b`}
     >
       <div className="container-x flex h-full items-center justify-between gap-6">
-        <Link href="/" aria-label={t("homeLink")} className="-my-2 py-2">
-          <BrandName data-logo className="nav-logo text-[15px] sm:text-[17px]" />
+        <Link href="/#accueil" aria-label={t("homeLink")} className="-my-2 py-2">
+          <Logo className="h-7 w-auto sm:h-8" />
         </Link>
 
         {/* Ordinateur : liens visibles, page en cours soulignée. */}
         <nav aria-label={t("label")} className="hidden lg:block">
-          <ul className="flex items-center gap-8">
-            {NAV_ITEMS.map((item, i) => {
+          <ul className="flex items-center gap-9">
+            {NAV_ITEMS.map((item) => {
               const active = isActive(item.href);
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`eyebrow relative inline-flex min-h-[44px] items-center gap-2 transition-colors ${
-                      active ? (dark ? "text-lime" : "text-navy") : dark ? "text-cloud/70 hover:text-cloud" : "text-navy/70 hover:text-navy"
+                    className={`relative inline-flex text-[17px] font-medium min-h-[44px] items-center gap-2 transition-colors ${
+                      active ? (dark ? "text-papier" : "text-encre") : dark ? "text-papier/70 hover:text-papier" : "text-encre/70 hover:text-encre"
                     }`}
                   >
-                    <span aria-hidden="true" className={active ? "" : dark ? "text-cloud/65" : "text-navy/65"}>
-                      {index(i)}
-                    </span>
                     {t(item.key)}
-                    {/* Repère de la page en cours (lime sur fond sombre, navy sur fond clair). */}
+                    {/* Repère de la page en cours. */}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-0 bottom-2 h-[2px] origin-left transition-transform duration-500 ease-out ${
-                        dark ? "bg-lime" : "bg-navy"
-                      } ${active ? "scale-x-100" : "scale-x-0"}`}
+                      className={`absolute inset-x-0 bottom-2 h-[2px] origin-left transition-transform duration-500 ease-out bg-rouge ${active ? "scale-x-100" : "scale-x-0"}`}
                     />
                   </Link>
                 </li>
@@ -123,16 +116,12 @@ export function Nav({ locale }: { locale: Locale }) {
           </ul>
         </nav>
 
-        {/* Mobile : numéro de la page en cours. */}
-        <p aria-hidden="true" className={`eyebrow lg:hidden ${dark ? "text-cloud/70" : "text-navy/70"}`}>
-          ({index(current)}/{index(NAV_ITEMS.length - 1)}) <span className="hidden sm:inline">{t(NAV_ITEMS[current].key)}</span>
-        </p>
 
         <div className="flex items-center gap-3 sm:gap-5">
           <LocaleSwitch tone={tone} className="hidden lg:block" />
           <MotionToggle tone={tone} variant="compact" className="hidden lg:inline-flex" />
-          <Link href="/contact" className="btn-lime hidden min-h-[40px] whitespace-nowrap px-4 text-[12px] xl:inline-flex">
-            {t("cta")} <span aria-hidden="true" className="btn-arrow">→</span>
+          <Link href="/contact" className="btn-rouge hidden min-h-[44px] whitespace-nowrap px-5 text-[16px] xl:inline-flex">
+            {t("cta")}
           </Link>
           <button
             ref={buttonRef}
@@ -146,12 +135,12 @@ export function Nav({ locale }: { locale: Locale }) {
             <span aria-hidden="true">{open ? t("close") : t("menu")}</span>
             <span aria-hidden="true" className="relative block h-3 w-6">
               <span
-                className={`absolute left-0 h-[2px] w-full transition-transform duration-300 ease-out ${dark ? "bg-cloud" : "bg-navy"} ${
+                className={`absolute left-0 h-[2px] w-full transition-transform duration-300 ease-out ${dark ? "bg-papier" : "bg-encre"} ${
                   open ? "top-[5px] rotate-45" : "top-0"
                 }`}
               />
               <span
-                className={`absolute left-0 h-[2px] transition-[transform,width] duration-300 ease-out ${dark ? "bg-cloud" : "bg-navy"} ${
+                className={`absolute left-0 h-[2px] transition-[transform,width] duration-300 ease-out ${dark ? "bg-papier" : "bg-encre"} ${
                   open ? "top-[5px] w-full -rotate-45" : "top-[10px] w-2/3"
                 }`}
               />
@@ -165,7 +154,7 @@ export function Nav({ locale }: { locale: Locale }) {
         ref={menuRef}
         id="mobile-menu"
         data-lenis-prevent
-        className={`theme-dark fixed inset-x-0 bottom-0 top-[var(--nav-h)] overflow-y-auto bg-navy text-cloud transition-[clip-path,visibility] duration-500 ease-expo lg:hidden ${
+        className={`theme-dark fixed inset-x-0 bottom-0 top-[var(--nav-h)] overflow-y-auto bg-encre text-papier transition-[clip-path,visibility] duration-500 ease-expo lg:hidden ${
           open ? "visible [clip-path:inset(0_0_0_0)]" : "invisible [clip-path:inset(0_0_100%_0)]"
         }`}
       >
@@ -175,18 +164,15 @@ export function Nav({ locale }: { locale: Locale }) {
               {NAV_ITEMS.map((item, i) => {
                 const active = isActive(item.href);
                 return (
-                  <li key={item.href} className="border-b border-cloud/10">
+                  <li key={item.href} className="border-b border-papier/10">
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-baseline gap-4 py-4 font-display text-[clamp(1.875rem,8.6vw,3.5rem)] font-extrabold uppercase leading-none tracking-[-0.02em] transition-[transform,opacity,color] duration-700 ease-out ${
+                      className={`flex items-baseline gap-4 py-4 font-display text-[clamp(1.875rem,8.6vw,3.5rem)] font-extrabold leading-none tracking-[-0.02em] transition-[transform,opacity,color] duration-700 ease-out ${
                         open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-                      } ${active ? "text-lime" : "text-cloud"}`}
+                      } ${active ? "text-papier" : "text-papier/75"}`}
                       style={{ transitionDelay: open ? `${120 + i * 60}ms` : "0ms" }}
                     >
-                      <span aria-hidden="true" className="eyebrow text-cloud/65">
-                        {index(i)}
-                      </span>
                       {t(item.key)}
                     </Link>
                   </li>
@@ -196,10 +182,10 @@ export function Nav({ locale }: { locale: Locale }) {
           </nav>
 
           <div className="space-y-6">
-            <Link href="/contact" className="btn-lime w-full">
-              {t("cta")} <span aria-hidden="true" className="btn-arrow">→</span>
+            <Link href="/contact" className="btn-rouge w-full">
+              {t("cta")}
             </Link>
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-cloud/10 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-papier/10 pt-4">
               <LocaleSwitch />
               <MotionToggle />
             </div>

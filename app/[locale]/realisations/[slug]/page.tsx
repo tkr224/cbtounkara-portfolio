@@ -6,7 +6,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { buildMetadata, localizedPath } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { confirmed, domainOf, getProject, PROJECTS } from "@/data/projects";
+import { confirmed, domainOf, getProject, PROJECTS, REAL_PROJECTS } from "@/data/projects";
 import { InView } from "@/components/motion/InView";
 import { SplitText } from "@/components/motion/SplitText";
 import { LiveShot } from "@/components/projects/LiveShot";
@@ -47,11 +47,16 @@ export default async function ProjectPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "project" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
 
-  const index = PROJECTS.indexOf(project);
-  const total = PROJECTS.length;
-  const prev = PROJECTS[(index - 1 + total) % total];
-  const next = PROJECTS[(index + 1) % total];
+  // On navigue entre projets du studio, ou entre sites faits et démos.
+  const studio = project.kind === "project";
+  const group = studio ? REAL_PROJECTS : PROJECTS.filter((p) => p.kind !== "project");
+  const index = group.indexOf(project);
+  const total = group.length;
+  const prev = group[(index - 1 + total) % total];
+  const next = group[(index + 1) % total];
   const isDemo = project.kind === "demo";
+  const back = studio ? "/realisations" : "/services#sites";
+  const backLabel = studio ? t("back") : t("backSites");
 
   const description = confirmed(project.description)?.[locale] ?? project.summary[locale];
   const role = confirmed(project.role)?.[locale];
@@ -65,7 +70,7 @@ export default async function ProjectPage({ params }: Props) {
     url: `${SITE_URL}${localizedPath(locale, `/realisations/${slug}`)}`,
     description,
     inLanguage: locale,
-    creator: { "@type": "Person", name: SITE_NAME, url: SITE_URL },
+    creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     sameAs: project.url,
   };
 
@@ -79,37 +84,37 @@ export default async function ProjectPage({ params }: Props) {
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* En-tête navy, découpé en biais vers le blanc. */}
-      <header data-nav="dark" className="theme-dark bg-grain cut-bottom relative z-10 bg-navy pb-[calc(6vw+3rem)] text-cloud md:pb-[calc(6vw+4rem)]">
+      {/* En-tête encre, découpé en biais vers le blanc. */}
+      <header data-nav="dark" className="theme-dark relative z-10 bg-encre pb-14 text-papier md:pb-20">
         <div className="container-x relative pt-8 md:pt-10">
           <div className="hero-fade flex flex-wrap items-center justify-between gap-4" style={delay(-0.3)}>
-            <Link href="/realisations" className="btn-line min-h-[44px] px-4 text-[12px]">
-              <span aria-hidden="true">←</span> {t("back")}
+            <Link href={back} className="btn-line min-h-[44px] px-5 text-[16px]">
+              <span aria-hidden="true">←</span> {backLabel}
             </Link>
-            <p className="eyebrow text-cloud/65">{t("position", { index: index + 1, total })}</p>
+            <p className="eyebrow text-papier/65">{t("position", { index: index + 1, total })}</p>
           </div>
 
           <h1
-            className="mt-14 font-display text-[clamp(2.5rem,11vw,11rem)] font-black uppercase leading-[0.84] tracking-[-0.045em] [overflow-wrap:anywhere] md:mt-20"
-            style={{ fontStretch: "80%" }}
+            className="mt-14 font-display text-[clamp(2.5rem,11vw,11rem)] font-bold leading-[1] tracking-[-0.03em] [overflow-wrap:anywhere] md:mt-20"
+           
           >
             <SplitText text={project.name} onLoad />
           </h1>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
             <p className="hero-fade flex flex-wrap items-center gap-3 lg:col-span-4" style={delay(-0.15)}>
-              <span className={`eyebrow px-2.5 py-1.5 ${isDemo ? "bg-lime text-navy" : "border border-cloud/30 text-cloud/80"}`}>
-                {isDemo ? t("demoBadge") : t("projectBadge")}
+              <span className={`eyebrow px-2.5 py-1.5 ${isDemo ? "bg-rouge text-papier" : "border border-papier/30 text-papier/80"}`}>
+                {isDemo ? t("demoBadge") : studio ? t("projectBadge") : t("clientBadge")}
               </span>
-              <span className="eyebrow text-cloud/70">{project.domain[locale]}</span>
+              <span className="eyebrow text-papier/70">{project.domain[locale]}</span>
             </p>
             <div className="hero-fade lg:col-span-7 lg:col-start-6" style={delay(-0.1)}>
-              <p className="text-[clamp(1.125rem,1.7vw,1.5rem)] leading-snug text-cloud/85">{project.summary[locale]}</p>
+              <p className="text-[clamp(1.125rem,1.7vw,1.5rem)] leading-snug text-papier/85">{project.summary[locale]}</p>
               {project.slogan && (
-                <p className="mt-4 font-display text-[18px] font-bold uppercase tracking-[0.02em] text-lime">« {project.slogan[locale]} »</p>
+                <p className="mt-4 font-display text-[18px] font-bold tracking-[0.02em] text-papier">« {project.slogan[locale]} »</p>
               )}
               {/* Sur mobile, le bouton est ici ; sur ordinateur, dans la fiche. */}
-              <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-lime mt-7 lg:hidden">
+              <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-rouge mt-7 lg:hidden">
                 {visitLabel} <span aria-hidden="true" className="btn-arrow">↗</span>
                 <span className="sr-only">({tCommon("newTab")})</span>
               </a>
@@ -119,8 +124,8 @@ export default async function ProjectPage({ params }: Props) {
       </header>
 
       {/* Le site en mouvement, en entier, à cheval sur la découpe. */}
-      <div className="hero-fade relative bg-cloud pt-6 md:pt-10" style={delay(0.05)}>
-        <div className="relative mx-auto aspect-[16/10] w-[94vw] max-w-[1280px] overflow-hidden bg-navy shadow-[0_40px_80px_-40px_rgb(var(--navy)/0.6)]">
+      <div className="hero-fade relative bg-papier pt-6 md:pt-10" style={delay(0.05)}>
+        <div className="relative mx-auto aspect-[16/10] w-[94vw] max-w-[1280px] overflow-hidden rounded-[22px] bg-encre shadow-[0_40px_80px_-40px_rgb(var(--encre)/0.6)]">
           {project.cover ? (
             <LiveShot cover={project.cover} film={project.film} alt={t("coverAlt", { name: project.name })} sizes="(min-width: 1360px) 1280px, 94vw" priority />
           ) : (
@@ -133,23 +138,23 @@ export default async function ProjectPage({ params }: Props) {
       </div>
 
       {/* Article : chapeau, fiche collante, fonctionnalités, captures. */}
-      <section data-nav="light" className="bg-cloud py-16 text-navy md:py-24">
+      <section data-nav="light" className="bg-papier py-16 text-encre md:py-24">
         <div className="container-x grid gap-x-12 gap-y-14 lg:grid-cols-12">
           <InView as="div" className="lg:col-span-8">
-            <h2 className="rv eyebrow text-navy/70">{t("about")}</h2>
+            <h2 className="rv eyebrow text-encre/70">{t("about")}</h2>
             <p
               className="rv mt-5 font-display text-[clamp(1.6rem,3vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
-              style={{ ...delay(0.08), fontStretch: "96%" }}
+              style={delay(0.08)}
             >
               {description}
             </p>
             {isDemo && (
               <p className="rv mt-10 flex max-w-xl items-start gap-5" style={delay(0.15)}>
                 {/* Tampon « Démo », incliné. */}
-                <span aria-hidden="true" className="eyebrow shrink-0 -rotate-6 border-2 border-navy px-3 py-2 text-[13px] text-navy">
+                <span aria-hidden="true" className="eyebrow shrink-0 -rotate-6 border-2 border-encre px-3 py-2 text-[13px] text-encre">
                   {t("demoBadge")}
                 </span>
-                <span className="text-[15px] leading-relaxed text-navy/80">{t("demoNotice")}</span>
+                <span className="text-[15px] leading-relaxed text-encre/80">{t("demoNotice")}</span>
               </p>
             )}
           </InView>
@@ -157,28 +162,28 @@ export default async function ProjectPage({ params }: Props) {
           {/* Fiche : collante sur ordinateur, juste après le chapeau sur mobile. */}
           <aside className="lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1">
             <div className="lg:sticky lg:top-[calc(var(--nav-h)+2rem)]">
-              <h2 className="eyebrow border-b-2 border-navy pb-3 text-navy/70">{t("sheet")}</h2>
+              <h2 className="eyebrow border-b-2 border-encre pb-3 text-encre/70">{t("sheet")}</h2>
               <dl>
                 {meta.map((item) => (
-                  <div key={item.label} className="grid grid-cols-[8rem_1fr] gap-4 border-b border-navy/15 py-4">
-                    <dt className="eyebrow pt-1 text-navy/70">{item.label}</dt>
+                  <div key={item.label} className="grid grid-cols-[8rem_1fr] gap-4 border-b border-encre/15 py-4">
+                    <dt className="eyebrow pt-1 text-encre/70">{item.label}</dt>
                     <dd className="text-[16px] font-semibold">{item.value}</dd>
                   </div>
                 ))}
                 {stack && (
-                  <div className="grid grid-cols-[8rem_1fr] gap-4 border-b border-navy/15 py-4">
-                    <dt className="eyebrow pt-1 text-navy/70">{t("stack")}</dt>
-                    <dd className="text-[15px] font-medium leading-relaxed text-navy/85">{stack.join(" · ")}</dd>
+                  <div className="grid grid-cols-[8rem_1fr] gap-4 border-b border-encre/15 py-4">
+                    <dt className="eyebrow pt-1 text-encre/70">{t("stack")}</dt>
+                    <dd className="text-[15px] font-medium leading-relaxed text-encre/85">{stack.join(" · ")}</dd>
                   </div>
                 )}
-                <div className="grid grid-cols-[8rem_1fr] gap-4 border-b border-navy/15 py-4">
-                  <dt className="eyebrow pt-1 text-navy/70">{t("site")}</dt>
+                <div className="grid grid-cols-[8rem_1fr] gap-4 border-b border-encre/15 py-4">
+                  <dt className="eyebrow pt-1 text-encre/70">{t("site")}</dt>
                   <dd>
                     <a
                       href={project.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="break-all text-[16px] font-semibold underline decoration-navy/30 decoration-2 underline-offset-4 hover:decoration-navy"
+                      className="break-all text-[16px] font-semibold underline decoration-encre/30 decoration-2 underline-offset-4 hover:decoration-encre"
                     >
                       {domainOf(project.url)} <span aria-hidden="true">↗</span>
                       <span className="sr-only">({tCommon("newTab")})</span>
@@ -186,7 +191,7 @@ export default async function ProjectPage({ params }: Props) {
                   </dd>
                 </div>
               </dl>
-              <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-navy mt-6 hidden w-full lg:inline-flex">
+              <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-rouge mt-6 hidden w-full lg:inline-flex">
                 {visitLabel} <span aria-hidden="true" className="btn-arrow">↗</span>
                 <span className="sr-only">({tCommon("newTab")})</span>
               </a>
@@ -195,11 +200,11 @@ export default async function ProjectPage({ params }: Props) {
 
           {features && features.length > 0 && (
             <InView as="div" className="lg:col-span-8">
-              <h2 className="rv eyebrow text-navy/70">{t("features")}</h2>
-              <ol className="mt-5 grid gap-x-10 border-t-2 border-navy sm:grid-cols-2">
+              <h2 className="rv eyebrow text-encre/70">{t("features")}</h2>
+              <ol className="mt-5 grid gap-x-10 border-t-2 border-encre sm:grid-cols-2">
                 {features.map((feature, i) => (
-                  <li key={feature.fr} className="rv flex gap-4 border-b border-navy/15 py-4" style={delay(Math.min(i, 6) * 0.05)}>
-                    <span className="font-display text-[13px] font-bold leading-7 text-navy/70">{String(i + 1).padStart(2, "0")}</span>
+                  <li key={feature.fr} className="rv flex gap-4 border-b border-encre/15 py-4" style={delay(Math.min(i, 6) * 0.05)}>
+                    <span className="font-display text-[13px] font-bold leading-7 text-encre/70">{String(i + 1).padStart(2, "0")}</span>
                     <span className="text-[16px] leading-7">{feature[locale]}</span>
                   </li>
                 ))}
@@ -210,12 +215,12 @@ export default async function ProjectPage({ params }: Props) {
           {/* Captures : une grande, une petite décalée. */}
           {project.gallery.length > 0 && (
             <div className="lg:col-span-8">
-              <h2 className="eyebrow text-navy/70">{t("gallery")}</h2>
+              <h2 className="eyebrow text-encre/70">{t("gallery")}</h2>
               <InView as="ul" className="mt-5 grid grid-cols-12 gap-4 md:gap-6">
                 {project.gallery.map((src, i) => (
                   <li
                     key={i}
-                    className={`rv relative overflow-hidden bg-navy ${
+                    className={`rv relative overflow-hidden rounded-[22px] bg-encre ${
                       i % 2 === 0 ? "col-span-12 aspect-[16/10] md:col-span-8" : "col-span-8 col-start-5 aspect-[4/5] md:col-span-4 md:col-start-auto md:mt-24"
                     }`}
                     style={delay(i * 0.08)}
@@ -237,19 +242,19 @@ export default async function ProjectPage({ params }: Props) {
       </section>
 
       {/* Projet suivant en très grand, précédent en petit, puis retour. */}
-      <nav data-nav="dark" aria-label={t("back")} className="theme-dark bg-navy text-cloud">
-        <Link href={`/realisations/${next.slug}`} rel="next" className="group relative block overflow-hidden border-b border-cloud/10">
+      <nav data-nav="dark" aria-label={backLabel} className="theme-dark bg-encre text-papier">
+        <Link href={`/realisations/${next.slug}`} rel="next" className="group relative block overflow-hidden border-b border-papier/10">
           <span className="container-x relative z-10 flex flex-col gap-6 py-14 md:py-20">
-            <span className="eyebrow flex items-center gap-3 text-cloud/70 group-hover:text-lime">
+            <span className="eyebrow flex items-center gap-3 text-papier/70 group-hover:text-papier/80">
               {t("next")} <span aria-hidden="true">→</span>
             </span>
             <span
-              className="block font-display text-[clamp(2.75rem,10vw,9rem)] font-black uppercase leading-[0.85] tracking-[-0.045em] transition-colors group-hover:text-lime"
-              style={{ fontStretch: "80%" }}
+              className="block font-display text-[clamp(2.75rem,10vw,9rem)] font-bold leading-[1] tracking-[-0.03em] transition-colors group-hover:text-papier/80"
+             
             >
               {next.name}
             </span>
-            <span className="text-[15px] text-cloud/70">{next.domain[locale]}</span>
+            <span className="text-[15px] text-papier/70">{next.domain[locale]}</span>
           </span>
           {/* Aperçu du projet suivant, révélé au survol (ordinateur). */}
           {next.cover && (
@@ -261,11 +266,11 @@ export default async function ProjectPage({ params }: Props) {
         <div className="container-x flex flex-col gap-6 py-8 sm:flex-row sm:items-center sm:justify-between">
           <Link href={`/realisations/${prev.slug}`} rel="prev" className="group flex min-h-[44px] flex-wrap items-center gap-3">
             <span aria-hidden="true">←</span>
-            <span className="eyebrow text-cloud/70 group-hover:text-lime">{t("prev")}</span>
-            <span className="font-display text-[18px] font-bold uppercase">{prev.name}</span>
+            <span className="eyebrow text-papier/70 group-hover:text-papier/80">{t("prev")}</span>
+            <span className="font-display text-[18px] font-bold">{prev.name}</span>
           </Link>
-          <Link href="/realisations" className="btn-line">
-            <span aria-hidden="true">←</span> {t("back")}
+          <Link href={back} className="btn-line">
+            <span aria-hidden="true">←</span> {backLabel}
           </Link>
         </div>
       </nav>

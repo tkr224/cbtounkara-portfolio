@@ -251,7 +251,7 @@ export const PROCESS: { title: Localized; text: Localized }[] = [
   {
     title: { fr: "Développement", en: "Development" },
     text: {
-      fr: "Je construis le site avec des points d'étape réguliers pour suivre l'avancement.",
+      fr: "On construit le site avec des points d'étape réguliers pour suivre l'avancement.",
       en: "I build the website with regular check-ins so you can follow progress.",
     },
   },

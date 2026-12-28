@@ -1,14 +1,12 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import type { TileData } from "./ProjectTile";
+import type { TileData } from "./toTile";
 import { LiveShot } from "./LiveShot";
 import { PlaceholderLabel, ProjectPlaceholder } from "./ProjectPlaceholder";
 
-export type ChapterLabels = { view: string; open: string; placeholder: string; stack: string; chapter: string };
+export type ChapterLabels = { view: string; open: string; placeholder: string; stack: string };
 
 type Props = { project: TileData & { slogan?: string }; index: number; labels: ChapterLabels };
-
-const n2 = (i: number) => String(i + 1).padStart(2, "0");
 
 /** Visuel d'un projet (capture ou emplacement neutre), avec zoom au survol. */
 function Visual({
@@ -31,7 +29,7 @@ function Visual({
 }) {
   const media = shot === "portrait" && project.portrait ? { cover: project.portrait.cover, film: project.portrait } : { cover: project.cover, film: project.film };
   return (
-    <div className={`relative overflow-hidden bg-navy ${className}`}>
+    <div className={`relative overflow-hidden rounded-[22px] bg-encre ${className}`}>
       <div className="tile-img absolute inset-0">
         {media.cover ? (
           shot === "detail" ? (
@@ -55,9 +53,9 @@ function Visual({
 function Meta({ project, labels, dark }: { project: TileData; labels: ChapterLabels; dark?: boolean }) {
   return (
     <>
-      <p className={`mt-4 max-w-[46ch] text-[16px] leading-relaxed ${dark ? "text-cloud/80" : "text-navy/80"}`}>{project.summary}</p>
+      <p className={`mt-4 max-w-[46ch] text-[16px] leading-relaxed ${dark ? "text-papier/80" : "text-encre/80"}`}>{project.summary}</p>
       {project.stack.length > 0 && (
-        <ul aria-label={labels.stack} className={`mt-4 flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-medium ${dark ? "text-cloud/70" : "text-navy/70"}`}>
+        <ul aria-label={labels.stack} className={`mt-4 flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-medium ${dark ? "text-papier/70" : "text-encre/70"}`}>
           {project.stack.slice(0, 6).map((tech) => (
             <li key={tech}>{tech}</li>
           ))}
@@ -67,10 +65,10 @@ function Meta({ project, labels, dark }: { project: TileData; labels: ChapterLab
   );
 }
 
-function OpenLink({ slug, label, dark }: { slug: string; label: string; dark?: boolean }) {
+function OpenLink({ slug, label }: { slug: string; label: string }) {
   return (
-    <Link href={`/realisations/${slug}`} className={`mt-7 ${dark ? "btn-lime" : "btn-navy"}`}>
-      {label} <span aria-hidden="true" className="btn-arrow">→</span>
+    <Link href={`/realisations/${slug}`} className="btn-rouge mt-7">
+      {label}
     </Link>
   );
 }
@@ -82,18 +80,14 @@ function OpenLink({ slug, label, dark }: { slug: string; label: string; dark?: b
  */
 export function ProjectChapter({ project, index, labels }: Props) {
   const variant = index % 4;
-  const chapter = labels.chapter.replace("{n}", n2(index));
   const label = (dark?: boolean) => (
-    <p className={`eyebrow flex items-center gap-3 ${dark ? "text-cloud/70" : "text-navy/70"}`}>
-      <span aria-hidden="true" className={`block h-2.5 w-2.5 ${dark ? "bg-lime" : "bg-navy"}`} />
-      {chapter} — {project.domain}
+    <p className={`eyebrow flex items-center gap-3 ${dark ? "text-papier/70" : "text-encre/70"}`}>
+      {project.domain}
     </p>
   );
   const visualLink = (children: React.ReactNode, className = "") => (
     <Link
       href={`/realisations/${project.slug}`}
-      data-cursor="view"
-      data-cursor-label={labels.view}
       className={`tile group block focus-visible:outline-offset-8 ${className}`}
     >
       <span className="sr-only">
@@ -103,22 +97,22 @@ export function ProjectChapter({ project, index, labels }: Props) {
     </Link>
   );
 
-  // A. Bord à bord : visuel plein écran, nom posé sur une bande navy.
+  // A. Bord à bord : visuel plein écran, nom posé sur une bande encre.
   if (variant === 0) {
     return (
-      <article data-nav="dark" className="theme-dark bg-navy text-cloud">
-        {visualLink(<Visual project={project} sizes="100vw" className="aspect-[16/10] md:aspect-[2/1]" label={labels.placeholder} />)}
+      <article data-nav="dark" className="theme-dark bg-encre text-papier">
+        {visualLink(<Visual project={project} sizes="100vw" className="aspect-[16/10] !rounded-none md:aspect-[2/1]" label={labels.placeholder} />)}
         <div className="container-x py-10 md:py-14">
           {label(true)}
-          <h3 className="mt-4 font-display text-[clamp(2.5rem,11vw,10.5rem)] font-black uppercase leading-[0.85] tracking-[-0.045em]" style={{ fontStretch: "78%" }}>
+          <h3 className="mt-4 font-display text-[clamp(2.5rem,11vw,10.5rem)] font-bold leading-[1] tracking-[-0.03em]">
             {project.name}
           </h3>
-          <div className="mt-8 grid gap-6 border-t border-cloud/15 pt-6 lg:grid-cols-12 lg:items-end">
+          <div className="mt-8 grid gap-6 border-t border-papier/15 pt-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
               <Meta project={project} labels={labels} dark />
             </div>
             <div className="lg:col-span-5 lg:flex lg:justify-end">
-              <OpenLink slug={project.slug} label={labels.open} dark />
+              <OpenLink slug={project.slug} label={labels.open} />
             </div>
           </div>
         </div>
@@ -129,15 +123,15 @@ export function ProjectChapter({ project, index, labels }: Props) {
   // B. Partage : texte et slogan à gauche, visuel vertical à droite.
   if (variant === 1) {
     return (
-      <article data-nav="light" className="bg-cloud py-20 text-navy md:py-28">
+      <article data-nav="light" className="bg-papier py-20 text-encre md:py-28">
         <div className="container-x grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
           <div className="lg:col-span-6">
             {label()}
-            <h3 className="mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] font-black uppercase leading-[0.88] tracking-[-0.04em]" style={{ fontStretch: "85%" }}>
+            <h3 className="mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] font-bold leading-[1] tracking-[-0.03em]">
               {project.name}
             </h3>
             {project.slogan && (
-              <p className="mt-8 border-l-[3px] border-navy pl-5 font-display text-[clamp(1.5rem,2.8vw,2.5rem)] font-extrabold uppercase leading-[1] tracking-[-0.02em]" style={{ fontStretch: "88%" }}>
+              <p className="mt-8 font-display text-[clamp(1.5rem,2.8vw,2.5rem)] font-extrabold leading-[1] tracking-[-0.02em]">
                 « {project.slogan} »
               </p>
             )}
@@ -157,25 +151,25 @@ export function ProjectChapter({ project, index, labels }: Props) {
     const cut = Math.ceil(project.name.length / 2);
     const [left, right] = [project.name.slice(0, cut), project.name.slice(cut)];
     return (
-      <article data-nav="dark" className="theme-dark overflow-hidden bg-navy py-20 text-cloud md:py-28">
+      <article data-nav="dark" className="theme-dark overflow-hidden bg-encre py-20 text-papier md:py-28">
         <div className="container-x">
           {label(true)}
           {/* Mobile : nom lisible au-dessus du visuel. */}
-          <h3 className="mt-4 font-display text-[clamp(2.75rem,12vw,5rem)] font-black uppercase leading-[0.88] tracking-[-0.04em] lg:sr-only" style={{ fontStretch: "85%" }}>
+          <h3 className="mt-4 font-display text-[clamp(2.75rem,12vw,5rem)] font-bold leading-[1] tracking-[-0.03em] lg:sr-only">
             {project.name}
           </h3>
           <div className="mt-8 lg:mt-12 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-6">
-            <span aria-hidden="true" className="watermark hidden text-right font-display text-[13vw] font-black uppercase leading-none tracking-[-0.05em] text-cloud/70 lg:block" style={{ fontStretch: "80%" }}>
+            <span aria-hidden="true" className="watermark hidden text-right font-display text-[13vw] font-bold leading-none tracking-[-0.03em] text-papier lg:block">
               {left}
             </span>
             {visualLink(<Visual project={project} sizes="(min-width: 1024px) 30vw, 100vw" className="aspect-[4/5] lg:w-[30vw]" shot="portrait" label={labels.placeholder} showName={false} />)}
-            <span aria-hidden="true" className="watermark hidden font-display text-[13vw] font-black uppercase leading-none tracking-[-0.05em] text-cloud/70 lg:block" style={{ fontStretch: "80%" }}>
+            <span aria-hidden="true" className="watermark hidden font-display text-[13vw] font-bold leading-none tracking-[-0.03em] text-papier lg:block">
               {right}
             </span>
           </div>
           <div className="mx-auto mt-8 max-w-xl lg:text-center [&_ul]:lg:justify-center [&>p]:lg:mx-auto">
             <Meta project={project} labels={labels} dark />
-            <OpenLink slug={project.slug} label={labels.open} dark />
+            <OpenLink slug={project.slug} label={labels.open} />
           </div>
         </div>
       </article>
@@ -184,17 +178,19 @@ export function ProjectChapter({ project, index, labels }: Props) {
 
   // D. Collage : grande image, petit cadre décalé (détail), texte en marge.
   return (
-    <article data-nav="light" className="bg-cloud py-20 text-navy md:py-28">
+    <article data-nav="light" className="bg-papier py-20 text-encre md:py-28">
       <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-8">
         <div className="relative lg:col-span-8">
           {visualLink(<Visual project={project} sizes="(min-width: 1024px) 62vw, 100vw" className="aspect-[16/10]" label={labels.placeholder} />)}
-          <div aria-hidden="true" className="relative -mt-16 ml-auto w-[46%] border-[6px] border-cloud shadow-[0_30px_60px_-30px_rgb(var(--navy)/0.5)] md:-mt-28 md:w-[38%] lg:absolute lg:-bottom-16 lg:-right-14 lg:mt-0 lg:w-[34%]">
-            <Visual project={project} sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-square" position="object-left-top" shot="detail" label={labels.placeholder} />
-          </div>
+          {project.detail && (
+            <div aria-hidden="true" className="relative -mt-16 ml-auto w-[46%] rounded-[26px] border-[6px] border-papier shadow-[0_30px_60px_-30px_rgb(var(--encre)/0.5)] md:-mt-28 md:w-[38%] lg:absolute lg:-bottom-16 lg:-right-14 lg:mt-0 lg:w-[34%]">
+              <Visual project={project} sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-square" position="object-left-top" shot="detail" label={labels.placeholder} />
+            </div>
+          )}
         </div>
         <div className="lg:col-span-4 lg:pl-10 lg:pt-6">
           {label()}
-          <h3 className="mt-4 font-display text-[clamp(2.5rem,5vw,4.5rem)] font-black uppercase leading-[0.9] tracking-[-0.04em]" style={{ fontStretch: "85%" }}>
+          <h3 className="mt-4 font-display text-[clamp(2.5rem,5vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">
             {project.name}
           </h3>
           <Meta project={project} labels={labels} />

@@ -50,30 +50,3 @@ export function useReducedMotion(): boolean {
 export function hasFinePointer(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
-
-export const INTRO_DONE_EVENT = "ct:intro-done";
-
-/** Exécute `callback` une fois l'intro terminée (tout de suite s'il n'y en a pas). */
-export function whenIntroDone(callback: () => void): () => void {
-  const html = document.documentElement;
-  if (!html.classList.contains("intro") || html.classList.contains("intro-done")) {
-    callback();
-    return () => {};
-  }
-  window.addEventListener(INTRO_DONE_EVENT, callback, { once: true });
-  return () => window.removeEventListener(INTRO_DONE_EVENT, callback);
-}
-
-/**
- * Exécute `callback` quand le navigateur est libre (au plus tard après
- * `timeout` ms) : pour les effets secondaires qui ne doivent pas ralentir
- * l'affichage de la page. Renvoie une fonction d'annulation.
- */
-export function onIdle(callback: () => void, timeout = 2000): () => void {
-  if (typeof window.requestIdleCallback === "function") {
-    const id = window.requestIdleCallback(callback, { timeout });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = window.setTimeout(callback, 200);
-  return () => window.clearTimeout(id);
-}

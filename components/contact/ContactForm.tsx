@@ -31,14 +31,14 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div ref={successRef} tabIndex={-1} role="status" className="theme-dark bg-navy p-8 text-cloud outline-none md:p-12">
-        <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center bg-lime text-[22px] font-bold text-navy">
+      <div ref={successRef} tabIndex={-1} role="status" className="theme-dark bg-encre p-8 text-papier outline-none md:p-12">
+        <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center bg-rouge text-[22px] font-bold text-papier">
           ✓
         </span>
-        <p className="mt-8 font-display text-[clamp(2rem,4vw,3.25rem)] font-black uppercase leading-[0.9] tracking-[-0.03em]" style={{ fontStretch: "85%" }}>
+        <p className="mt-8 font-display text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[1.02] tracking-[-0.03em]">
           {t("successTitle")}
         </p>
-        <p className="mt-4 max-w-md text-[17px] leading-relaxed text-cloud/80">{t("successText", { email: EMAIL })}</p>
+        <p className="mt-4 max-w-md text-[17px] leading-relaxed text-papier/80">{t("successText", { email: EMAIL })}</p>
         <button type="button" onClick={() => setStatus("idle")} className="btn-line mt-8">
           {t("again")}
         </button>
@@ -46,9 +46,9 @@ export function ContactForm() {
     );
   }
 
-  const label = "eyebrow mb-3 block text-navy/75";
+  const label = "eyebrow mb-3 block text-encre/75";
   const field =
-    "w-full border-0 border-b-2 border-navy/25 bg-transparent px-0 py-3 text-[18px] text-navy outline-none transition-colors placeholder:text-navy/45 focus:border-navy";
+    "w-full border-0 border-b-2 border-encre/25 bg-transparent px-0 py-3 text-[18px] text-encre outline-none transition-colors placeholder:text-encre/45 focus:border-encre";
 
   return (
     <form onSubmit={onSubmit} className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
@@ -88,9 +88,9 @@ export function ContactForm() {
       </label>
 
       <div className="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[14px] text-navy/70">{t("privacy")}</p>
-        <button type="submit" className="btn-navy">
-          {t("submit")} <span aria-hidden="true" className="btn-arrow">→</span>
+        <p className="text-[14px] text-encre/70">{t("privacy")}</p>
+        <button type="submit" className="btn-rouge whitespace-nowrap">
+          {t("submit")}
         </button>
       </div>
     </form>
@@ -106,7 +106,7 @@ function Select({ name, placeholder, className, children }: { name: string; plac
         </option>
         {children}
       </select>
-      <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-navy">
+      <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-encre">
         <path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" />
       </svg>
     </span>

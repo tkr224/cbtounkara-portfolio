@@ -25,3 +25,14 @@ export function lockScroll(locked: boolean) {
   }
   document.documentElement.classList.toggle("scroll-locked", locked);
 }
+
+/** Va directement à un élément de la page (`#accueil`). */
+export function scrollToHash(hash: string) {
+  const el = document.querySelector<HTMLElement>(hash);
+  if (!el) return scrollToTop();
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  if (current) {
+    current.resize(); // la page vient peut-être de changer de hauteur
+    current.scrollTo(top, { immediate: true, force: true });
+  } else window.scrollTo({ top, left: 0, behavior: "instant" });
+}

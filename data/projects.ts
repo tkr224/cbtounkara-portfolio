@@ -15,7 +15,8 @@ type ToConfirm = typeof TO_CONFIRM;
 /** Texte en français et en anglais. */
 export type Localized = { fr: string; en: string };
 
-export type ProjectKind = "project" | "demo";
+/** `project` : projet du studio. `client` : site fait pour un client. `demo` : démonstration. */
+export type ProjectKind = "project" | "client" | "demo";
 
 /** `src` : 1280 px ; `small` : version légère pour téléphone et petits cadres. */
 export type Film = { src: string; small: string };
@@ -24,7 +25,7 @@ export type Project = {
   slug: string;
   name: string;
   url: string;
-  /** Vrai projet en ligne, ou démo : projet de démonstration, pas un client réel. */
+  /** Projet du studio, site client, ou démo (pas un client réel). */
   kind: ProjectKind;
   /** Domaine d'activité. */
   domain: Localized;
@@ -40,7 +41,7 @@ export type Project = {
   /** Capture principale dans /public. `null` : emplacement neutre en attendant. */
   cover: string | null;
   /** Films de navigation (muets, en boucle). Le premier plan est l'image de `cover`. */
-  film: Film;
+  film?: Film;
   /** Version mobile (4:5) pour les cadres verticaux, si elle existe. */
   portrait?: Film & { cover: string };
   /** Captures supplémentaires de la page de détail. `null` : emplacement neutre. */
@@ -92,6 +93,30 @@ export const PROJECTS: Project[] = [
     ...media("trouvetout224"),
   },
   {
+    slug: "passpay",
+    name: "PassPay",
+    url: "https://passpay.click",
+    kind: "project",
+    domain: { fr: "Paiement de services numériques", en: "Digital services payments" },
+    summary: {
+      fr: "Payer ses abonnements et achats numériques : catalogue, commande sur WhatsApp et paiement mobile money.",
+      en: "Pay for subscriptions and digital purchases: catalogue, WhatsApp ordering and mobile money payment.",
+    },
+    description: {
+      fr: "PassPay aide à payer ses abonnements et achats numériques. Le client parcourt le catalogue, remplit son panier, l'envoie en commande sur WhatsApp et paie par mobile money.",
+      en: "PassPay helps people pay for subscriptions and digital purchases. Customers browse the catalogue, fill their cart, send it as an order on WhatsApp and pay with mobile money.",
+    },
+    role: ROLE_DESIGN_DEV,
+    features: [
+      { fr: "Catalogue avec filtres", en: "Filterable catalogue" },
+      { fr: "Fiches produit", en: "Product pages" },
+      { fr: "Panier envoyé en commande sur WhatsApp", en: "Cart sent as a WhatsApp order" },
+      { fr: "Paiement par mobile money", en: "Mobile money payment" },
+    ],
+    stack: ["HTML", "CSS", "JavaScript", "Vercel"],
+    ...media("passpay", true),
+  },
+  {
     slug: "karan",
     name: "KARAN",
     url: "https://www.karangn.online",
@@ -120,52 +145,60 @@ export const PROJECTS: Project[] = [
     ...media("karan", true),
   },
   {
-    slug: "passpay",
-    name: "PassPay",
-    url: "https://passpay.click",
+    slug: "carnet-plus",
+    name: "Carnet+",
+    url: "https://carnet.cbtounkara.online",
     kind: "project",
-    domain: { fr: "Paiement de services numériques", en: "Digital services payments" },
+    domain: { fr: "Cahiers numériques", en: "Digital notebooks" },
     summary: {
-      fr: "Payer ses abonnements et achats numériques : catalogue, commande sur WhatsApp et paiement mobile money.",
-      en: "Pay for subscriptions and digital purchases: catalogue, WhatsApp ordering and mobile money payment.",
+      fr: "Tous ses cahiers dans une seule application, au stylet ou au clavier, même sans internet.",
+      en: "All your notebooks in a single app, with a stylus or a keyboard, even without internet.",
     },
     description: {
-      fr: "PassPay aide à payer ses abonnements et achats numériques. Le client parcourt le catalogue, remplit son panier, l'envoie en commande sur WhatsApp et paie par mobile money.",
-      en: "PassPay helps people pay for subscriptions and digital purchases. Customers browse the catalogue, fill their cart, send it as an order on WhatsApp and pay with mobile money.",
+      fr: "Carnet+ range les cours par matière, par cahier et par page. On écrit au stylet, à la souris, au doigt ou au clavier. Tout marche sans connexion, puis se synchronise au retour d'internet.",
+      en: "Carnet+ sorts lessons by subject, notebook and page. You write with a stylus, a mouse, a finger or a keyboard. Everything works offline, then syncs when the internet is back. The app is in French.",
     },
     role: ROLE_DESIGN_DEV,
     features: [
-      { fr: "Catalogue avec filtres", en: "Filterable catalogue" },
-      { fr: "Fiches produit", en: "Product pages" },
-      { fr: "Panier envoyé en commande sur WhatsApp", en: "Cart sent as a WhatsApp order" },
-      { fr: "Paiement par mobile money", en: "Mobile money payment" },
+      { fr: "Matières, cahiers et pages", en: "Subjects, notebooks and pages" },
+      { fr: "Stylo, surligneur, gomme et formes", en: "Pen, highlighter, eraser and shapes" },
+      { fr: "Plusieurs types de cahiers : notes, histoire, maths, journal", en: "Several notebook types: notes, history, maths, journal" },
+      { fr: "Fonctionne hors ligne, avec synchronisation", en: "Works offline, with sync" },
+      { fr: "Import et export en PDF", en: "PDF import and export" },
+      { fr: "Envoi d'un cahier vers KARAN", en: "Send a notebook to KARAN" },
+      { fr: "Installable comme une application", en: "Installable as an app" },
     ],
-    stack: ["HTML", "CSS", "JavaScript", "Vercel"],
-    ...media("passpay", true),
+    stack: ["React", "Vite", "Node.js", "PostgreSQL", "Railway"],
+    cover: "/projects/2026/carnet-plus.webp",
+    gallery: [],
   },
   {
-    slug: "fete-des-couleurs",
-    name: "La Fête des Couleurs",
-    url: "https://www.lafetedescouleurs.com",
+    slug: "pres-dici",
+    name: "Près d’ici",
+    url: "https://pres-dici.vercel.app",
     kind: "project",
-    domain: { fr: "Festival et billetterie en ligne", en: "Festival and online ticketing" },
+    domain: { fr: "Réservation de services de beauté", en: "Beauty services booking" },
     summary: {
-      fr: "Site de festival avec billetterie en ligne, billets sécurisés par QR code et paiement Airtel Money.",
-      en: "A festival website with online ticketing, QR-code secured tickets and Airtel Money payment.",
+      fr: "Trouver un pro de la beauté près de chez soi, sur une carte, et prendre rendez-vous.",
+      en: "Find a beauty professional nearby, on a map, and book an appointment.",
     },
     description: {
-      fr: "Le site du festival vend les billets en ligne. Chaque billet est sécurisé par un QR code et se paie avec Airtel Money. Les albums photo se gèrent depuis une page admin.",
-      en: "The festival website sells tickets online. Every ticket is secured by a QR code and paid with Airtel Money. Photo albums are managed from an admin page.",
+      fr: "Près d’ici rassemble les pros de la beauté du quartier : coiffure, tresses, ongles, maquillage. Chaque pro a sa fiche, ses services et ses horaires. Le paiement dans l'app arrive bientôt.",
+      en: "Près d’ici brings together local beauty professionals: hair, braids, nails, make-up. Each one has a profile, services and opening hours. In-app payment is coming soon.",
     },
+    slogan: { fr: "Trouve et réserve des services près de chez toi.", en: "Find and book services near you." },
     role: ROLE_DESIGN_DEV,
     features: [
-      { fr: "Billetterie en ligne, billets sécurisés par QR code", en: "Online ticketing with QR-code secured tickets" },
-      { fr: "Paiement Airtel Money", en: "Airtel Money payment" },
-      { fr: "Admin protégée par mot de passe : créer un album, ajouter ou retirer des photos", en: "Password-protected admin: create albums, add or remove photos" },
-      { fr: "Données et photos stockées sur Vercel", en: "Data and photos stored on Vercel" },
+      { fr: "Carte des pros autour de soi", en: "Map of nearby professionals" },
+      { fr: "Fiches avec services, photos et avis", en: "Profiles with services, photos and reviews" },
+      { fr: "Demande de rendez-vous, que le pro accepte ou refuse", en: "Appointment requests the professional accepts or declines" },
+      { fr: "Espace pro : horaires, services, stories", en: "Pro area: opening hours, services, stories" },
+      { fr: "Présence confirmée par QR code", en: "Attendance confirmed by QR code" },
+      { fr: "Connexion avec Google", en: "Sign in with Google" },
+      { fr: "Installable comme une application", en: "Installable as an app" },
     ],
-    stack: ["Next.js", "Vercel"],
-    ...media("fete-des-couleurs"),
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Mapbox", "Vercel"],
+    ...media("pres-dici", true),
   },
   {
     slug: "doigtee",
@@ -195,33 +228,31 @@ export const PROJECTS: Project[] = [
     stack: ["JavaScript", "HTML", "CSS", "Supabase", "Vercel"],
     ...media("doigtee"),
   },
+
+  // Site fait pour un client
   {
-    slug: "pres-dici",
-    name: "Près d’ici",
-    url: "https://pres-dici.vercel.app",
-    kind: "project",
-    domain: { fr: "Réservation de services de beauté", en: "Beauty services booking" },
+    slug: "fete-des-couleurs",
+    name: "La Fête des Couleurs",
+    url: "https://www.lafetedescouleurs.com",
+    kind: "client",
+    domain: { fr: "Festival et billetterie en ligne", en: "Festival and online ticketing" },
     summary: {
-      fr: "Trouver un pro de la beauté près de chez soi, sur une carte, et prendre rendez-vous.",
-      en: "Find a beauty professional nearby, on a map, and book an appointment.",
+      fr: "Site de festival avec billetterie en ligne, billets sécurisés par QR code et paiement Airtel Money.",
+      en: "A festival website with online ticketing, QR-code secured tickets and Airtel Money payment.",
     },
     description: {
-      fr: "Près d’ici rassemble les pros de la beauté du quartier : coiffure, tresses, ongles, maquillage. Chaque pro a sa fiche, ses services et ses horaires. Le paiement dans l'app arrive bientôt.",
-      en: "Près d’ici brings together local beauty professionals: hair, braids, nails, make-up. Each one has a profile, services and opening hours. In-app payment is coming soon.",
+      fr: "Le site du festival vend les billets en ligne. Chaque billet est sécurisé par un QR code et se paie avec Airtel Money. Les albums photo se gèrent depuis une page admin.",
+      en: "The festival website sells tickets online. Every ticket is secured by a QR code and paid with Airtel Money. Photo albums are managed from an admin page.",
     },
-    slogan: { fr: "Trouve et réserve des services près de chez toi.", en: "Find and book services near you." },
     role: ROLE_DESIGN_DEV,
     features: [
-      { fr: "Carte des pros autour de soi", en: "Map of nearby professionals" },
-      { fr: "Fiches avec services, photos et avis", en: "Profiles with services, photos and reviews" },
-      { fr: "Demande de rendez-vous, que le pro accepte ou refuse", en: "Appointment requests the professional accepts or declines" },
-      { fr: "Espace pro : horaires, services, stories", en: "Pro area: opening hours, services, stories" },
-      { fr: "Présence confirmée par QR code", en: "Attendance confirmed by QR code" },
-      { fr: "Connexion avec Google", en: "Sign in with Google" },
-      { fr: "Installable comme une application", en: "Installable as an app" },
+      { fr: "Billetterie en ligne, billets sécurisés par QR code", en: "Online ticketing with QR-code secured tickets" },
+      { fr: "Paiement Airtel Money", en: "Airtel Money payment" },
+      { fr: "Admin protégée par mot de passe : créer un album, ajouter ou retirer des photos", en: "Password-protected admin: create albums, add or remove photos" },
+      { fr: "Données et photos stockées sur Vercel", en: "Data and photos stored on Vercel" },
     ],
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Mapbox", "Vercel"],
-    ...media("pres-dici", true),
+    stack: ["Next.js", "Vercel"],
+    ...media("fete-des-couleurs"),
   },
 
   // ——— Démos : projets de démonstration, pas de clients réels ———
@@ -339,6 +370,7 @@ export const PROJECTS: Project[] = [
 ];
 
 export const REAL_PROJECTS = PROJECTS.filter((p) => p.kind === "project");
+export const CLIENTS = PROJECTS.filter((p) => p.kind === "client");
 export const DEMOS = PROJECTS.filter((p) => p.kind === "demo");
 
 export function getProject(slug: string): Project | undefined {

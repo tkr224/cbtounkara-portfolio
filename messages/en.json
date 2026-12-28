@@ -1,9 +1,9 @@
 {
   "meta": {
-    "siteName": "Celso Tounkara®",
-    "homeTitle": "Celso Tounkara® · Digital Creator",
-    "homeDescription": "Celso Tounkara, digital creator based in Conakry: websites, applications, UI/UX design and interactive web experiences. Design. Code. Create.",
-    "ogAlt": "Celso Tounkara®, digital creator: design, code and web experiences."
+    "siteName": "CB Tounkara",
+    "homeTitle": "CB Tounkara, app studio",
+    "homeDescription": "CB Tounkara is a studio that makes apps: TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici and Doigtée.",
+    "ogAlt": "The CB Tounkara logo"
   },
   "common": {
     "skipToContent": "Skip to content",
@@ -12,13 +12,13 @@
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "work": "Work",
+    "work": "Projects",
     "services": "Services",
     "contact": "Contact",
     "cta": "Start a project",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "homeLink": "Celso Tounkara, back to home",
+    "homeLink": "CB Tounkara, back to home",
     "menu": "Menu",
     "close": "Close"
   },
@@ -31,32 +31,15 @@
     "fr": "Français",
     "en": "English"
   },
-  "intro": {
-    "skip": "Skip",
-    "skipLabel": "Skip intro"
-  },
-  "hero": {
-    "location": "Based in Conakry",
-    "reach": "Working with clients worldwide",
-    "role": "Digital Creator",
-    "tagline": "I don't just build digital products. I create experiences.",
-    "signature": "Design. Code. Create.",
-    "ctaPrimary": "View work",
-    "ctaSecondary": "Start a project",
-    "scroll": "Scroll",
-    "sculpture": "Abstract 3D sculpture that ripples and follows the mouse",
-    "localTime": "Local time"
-  },
   "footer": {
     "tagline": "Digital creator. Websites, applications and web experiences designed and built end to end.",
-    "navTitle": "Navigation",
+    "navTitle": "Pages",
     "contactTitle": "Contact",
     "settingsTitle": "Preferences",
     "rights": "All rights reserved.",
-    "backToTop": "Back to top"
-  },
-  "cursor": {
-    "view": "View"
+    "backToTop": "Back to top",
+    "founder": "Founded by {name}",
+    "privacy": "Privacy"
   },
   "notFound": {
     "eyebrow": "Error 404",
@@ -64,110 +47,34 @@
     "text": "This page doesn't exist or has moved.",
     "back": "Back to home"
   },
-  "about": {
-    "eyebrow": "About",
-    "title": "Design and code, in the same hands.",
-    "statement": "I’m <hl>Celso Tounkara</hl>, a digital creator based in Conakry. I design and build websites, applications and web experiences, <hl>from idea to launch</hl>, for clients all over the world.",
-    "portraitAlt": "Portrait of Celso Tounkara",
-    "portraitCaption": "Conakry, Guinea",
-    "pillars": {
-      "vision": {
-        "title": "Vision",
-        "text": "Every project is designed for its business, never from a generic template. A website should look good, but above all be clear, fast and useful, even on a slow connection."
-      },
-      "method": {
-        "title": "Method",
-        "text": "We approve the design together before the first line of code. Then regular check-ins until launch, and support afterwards."
-      },
-      "reach": {
-        "title": "Anywhere",
-        "text": "Based in Conakry, I work remotely with clients all over the world."
-      }
-    },
-    "processTitle": "How we work",
-    "process": [
-      "Discovery call",
-      "Proposal",
-      "Design",
-      "Development",
-      "Launch and support"
-    ]
-  },
   "featured": {
-    "eyebrow": "Featured work",
-    "title": "Live projects.",
-    "intro": "Products designed and built from A to Z, live today.",
-    "seeAll": "All work",
     "view": "View",
     "open": "View project",
     "placeholder": "Screenshot coming soon",
     "project": "Project",
-    "demo": "Demo",
     "stack": "Technologies"
-  },
-  "expertise": {
-    "eyebrow": "Expertise",
-    "title": "Seven disciplines, one vision.",
-    "toolsTitle": "Tools",
-    "items": {
-      "frontend": "Fast, accessible and responsive interfaces, from mobile to large screens.",
-      "backend": "APIs, databases, accounts and payments: the part you don’t see, but that holds everything together.",
-      "uiux": "Clear user journeys and mockups approved together before the first line of code.",
-      "creativeDev": "Real-time 3D, WebGL and scroll-driven animation, in service of the message.",
-      "motion": "Transitions, micro-interactions and animated type that guide the eye.",
-      "product": "From idea to live product: features, priorities, iterations.",
-      "creativeTech": "AI, installable apps, QR codes, mobile money: technology that serves people."
-    }
-  },
-  "lab": {
-    "eyebrow": "Creative Lab",
-    "title": "Creative Lab",
-    "intro": "Experiments: 3D, animation, interface concepts, prototypes and personal projects.",
-    "empty": "Open slot",
-    "soon": "Coming soon",
-    "open": "Open",
-    "categories": {
-      "3d": "3D",
-      "motion": "Animation",
-      "interface": "Interface concept",
-      "prototype": "Prototype",
-      "personal": "Personal project"
-    }
   },
   "cta": {
     "eyebrow": "Contact",
     "line1": "Got a project in mind?",
     "line2": "Let’s talk.",
-    "text": "Free 30-minute discovery call, no strings attached.",
-    "primary": "Start a project",
+    "text": "First call is free, 30 minutes.",
+    "primary": "Write to us",
     "secondary": "Book a call",
     "orWrite": "Or email me"
   },
   "work": {
-    "metaTitle": "Work",
-    "metaDescription": "Projects designed and built by Celso Tounkara: TrouveTout224, KARAN, PassPay, La Fête des Couleurs, plus demo websites.",
-    "eyebrow": "Work",
-    "title": "Work",
-    "intro": "Live projects first, then demos: demonstration websites designed from A to Z, with no real client.",
-    "count": "{count, plural, one {# project} other {# projects}}",
-    "filterLabel": "Filter work",
-    "all": "All",
-    "projects": "Projects",
-    "demos": "Demos",
-    "projectsTitle": "Live projects",
-    "projectsIntro": "Real products, designed and built from A to Z, live today.",
-    "demosTitle": "Demos",
-    "demosIntro": "Demonstration projects: concepts designed and built from A to Z to show what’s possible. They are not real clients.",
-    "chapter": "Chapter {n}",
-    "colProject": "Project",
-    "colDomain": "Field"
+    "metaTitle": "Projects",
+    "metaDescription": "The six apps by CB Tounkara: TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici and Doigtée.",
+    "title": "Projects",
+    "intro": "Six apps designed and built by the studio."
   },
   "project": {
-    "back": "All work",
+    "back": "All projects",
     "visit": "Visit website",
     "visitDemo": "View the demo",
     "domain": "Field",
-    "role": "My role",
+    "role": "Role",
     "stack": "Technologies",
     "site": "Website",
     "about": "The project",
@@ -175,25 +82,27 @@
     "gallery": "Screenshots",
     "placeholder": "Screenshot coming soon",
     "demoBadge": "Demo",
-    "projectBadge": "Live project",
-    "demoNotice": "Demonstration project: designed and built from A to Z to show what I can do. It is not a real client.",
+    "projectBadge": "Studio project",
+    "demoNotice": "An example designed from start to finish to show what the studio can do. It is not a real client.",
     "prev": "Previous project",
     "next": "Next project",
     "position": "Project {index} of {total}",
     "coverAlt": "Screenshot of the {name} website",
-    "sheet": "Fact sheet"
+    "sheet": "Fact sheet",
+    "backSites": "All websites",
+    "clientBadge": "Client website"
   },
   "services": {
     "metaTitle": "Services and pricing",
-    "metaDescription": "Websites, applications, UI/UX, digital products and interactive web experiences. Clear pricing in GNF, from a 700,000 GNF landing page to custom projects.",
+    "metaDescription": "Websites, apps and design. Clear pricing in GNF, from a landing page at 700,000 GNF to custom projects.",
     "eyebrow": "Services",
     "title": "Services and pricing",
-    "intro": "A clear project, from the first call to launch: services linked to packages with upfront pricing.",
-    "servicesTitle": "What I do",
-    "servicesIntro": "Six services, each linked to the packages that cover it.",
+    "intro": "The studio also builds for others. Here is what we do and what it costs.",
+    "servicesTitle": "What we do",
+    "servicesIntro": "Six services. Open a line to see the matching packages.",
     "plansLabel": "Packages",
     "allPlans": "Included in every package",
-    "formatsTitle": "What I build",
+    "formatsTitle": "What we build",
     "formatsIntro": "Four kinds of projects, from a showcase website to a complete platform.",
     "pricingTitle": "Pricing",
     "pricingIntro": "Packages in Guinean francs (GNF), suited to every need.",
@@ -205,7 +114,7 @@
       "deposit": "50% deposit when the project starts.",
       "hosting": "Hosting included for 1 year, in every package.",
       "revisions": "7 days of unlimited changes after delivery.",
-      "domain": "Domain name paid by the client: I buy it and set it up for you.",
+      "domain": "The domain name is paid by the client: we buy it and set it up.",
       "maintenance": "Optional maintenance: {price} GNF per month."
     },
     "includedTitle": "Always included",
@@ -213,17 +122,26 @@
     "processTitle": "Process",
     "processIntro": "Five steps, regular check-ins, no surprises.",
     "toc": "Contents",
-    "formatsLead": "I build",
+    "formatsLead": "We build",
     "formatsSep": ",",
-    "formatsLast": " and"
+    "formatsLast": " and",
+    "sites": {
+      "title": "Websites we made",
+      "intro": "One real client website, then demos: examples designed from start to finish, without a real client.",
+      "client": "Client website",
+      "demo": "Demo",
+      "view": "View",
+      "colProject": "Website",
+      "colDomain": "Field"
+    }
   },
   "contact": {
     "metaTitle": "Contact",
-    "metaDescription": "Book a free 30-minute discovery call, message on WhatsApp or email Celso Tounkara, digital creator based in Conakry.",
+    "metaDescription": "Write to CB Tounkara on WhatsApp or by email, or book a free 30-minute first call.",
     "eyebrow": "Contact",
     "title": "Let’s work together.",
-    "intro": "A website, an app or an idea that’s still taking shape: let’s talk. I usually reply within the day.",
-    "channelsTitle": "Reach me",
+    "intro": "A website, an app or a vague idea: write to us. We usually reply within the day.",
+    "channelsTitle": "Reach us",
     "channels": {
       "calendly": {
         "title": "Book a call",
@@ -231,7 +149,7 @@
         "action": "Pick a time"
       },
       "whatsapp": {
-        "title": "Message on WhatsApp",
+        "title": "Write on WhatsApp",
         "action": "Open the chat"
       },
       "email": {
@@ -240,7 +158,7 @@
       }
     },
     "form": {
-      "title": "Write to me.",
+      "title": "Write to us.",
       "intro": "A few lines are enough to get started.",
       "name": "Name",
       "namePh": "Your name",
@@ -267,16 +185,89 @@
         "unknown": "Not sure yet"
       },
       "message": "Message",
-      "messagePh": "Tell me about your project, your goals and your timeline.",
+      "messagePh": "Tell us about your project, your goals and your timing.",
       "submit": "Prepare the email",
       "successTitle": "Your email is ready.",
-      "successText": "It opens in your mail app: all that’s left is to send it. Nothing opened? Write to me at {email}.",
+      "successText": "It opens in your email app: all that’s left is to send it. Nothing opens? Write to us at {email}.",
       "again": "Back to the form",
       "privacy": "Your details are only used to reply to you."
+    }
+  },
+  "voyage": {
+    "label": "Discover the studio’s projects",
+    "scroll": "Scroll down",
+    "skip": "Skip",
+    "enter": "Enter",
+    "open": "Discover",
+    "phrases": {
+      "trouvetout224": "Buy and sell close to home.",
+      "passpay": "Pay for your subscriptions with mobile money.",
+      "karan": "Learning becomes a game.",
+      "carnet-plus": "All your notebooks, even offline.",
+      "pres-dici": "Find and book services near you.",
+      "doigtee": "Learn to type without looking."
     },
-    "closing": {
-      "marquee": "Let’s create something together",
-      "title": "Talk soon."
+    "tt": {
+      "ask": "Still available?",
+      "answer": "Yes, come tonight.",
+      "sold": "Sold"
+    },
+    "pp": {
+      "paid": "It’s paid",
+      "how": "With mobile money"
+    },
+    "ca": {
+      "line1": "My lessons, my",
+      "line2": "notes, anywhere.",
+      "offline": "Offline"
+    },
+    "pd": {
+      "near": "Right next door",
+      "booked": "It’s booked"
+    }
+  },
+  "home": {
+    "title1": "One studio.",
+    "title2": "Tools that help.",
+    "intro": "We make apps to buy, pay, learn and find a professional.",
+    "projects": "The studio’s projects",
+    "soon": "Soon",
+    "soonText": "The next project is on its way.",
+    "clientTitle": "Need a website or an app?",
+    "clientServices": "Services and pricing",
+    "clientContact": "Write to us"
+  },
+  "film": {
+    "open": "Watch the film",
+    "title": "The CB Tounkara film",
+    "close": "Close"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "intro": "This site does not track you. No ads, no visit statistics, no selling of data.",
+    "who": {
+      "title": "Who runs the site",
+      "text": "The site is published by Celso Bacire Tounkara, under the name CB Tounkara. For any question about your data: {email}."
+    },
+    "form": {
+      "title": "The contact form",
+      "text": "It prepares an email in your own email app. Nothing is sent or kept by the site. If you write to us, your message is only used to reply to you, and we delete it if you ask."
+    },
+    "browser": {
+      "title": "What stays in your browser",
+      "text": "Two settings, and only if you change them: the language (a cookie kept for one year) and the “reduce animations” mode. You can clear them from your browser at any time."
+    },
+    "links": {
+      "title": "Links to other services",
+      "text": "WhatsApp, Calendly, GitHub and the studio’s apps have their own rules. They apply once you leave this site."
+    },
+    "hosting": {
+      "title": "Hosting",
+      "text": "The site is hosted by Vercel. Like any host, it may record technical data, such as the IP address, to run and protect the service."
+    },
+    "rights": {
+      "title": "Your rights",
+      "text": "You can ask to see, correct or delete the messages you sent us. Write to {email}."
     }
   }
 }

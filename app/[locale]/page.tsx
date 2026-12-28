@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
-import { Hero } from "@/components/home/Hero";
-import { About } from "@/components/home/About";
-import { FeaturedProjects } from "@/components/home/FeaturedProjects";
-import { Expertise } from "@/components/home/Expertise";
-import { CreativeLab } from "@/components/home/CreativeLab";
-import { HomeCta } from "@/components/home/HomeCta";
+import { Accueil } from "@/components/home/Accueil";
+import { Voyage } from "@/components/voyage/Voyage";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -30,12 +26,8 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <>
-      <Hero locale={locale} />
-      <About locale={locale} />
-      <FeaturedProjects locale={locale} />
-      <Expertise locale={locale} />
-      <CreativeLab locale={locale} />
-      <HomeCta locale={locale} />
+      <Voyage />
+      <Accueil locale={locale} />
     </>
   );
 }

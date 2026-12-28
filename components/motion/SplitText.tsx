@@ -13,7 +13,7 @@ export function SplitText({
   text: string;
   delay?: number;
   offset?: number;
-  /** Ajouté au dernier mot, sans possibilité de retour à la ligne (ex. un point lime). */
+  /** Ajouté au dernier mot, sans possibilité de retour à la ligne (ex. un point rouge). */
   after?: React.ReactNode;
   /**
    * Animation au chargement de la page, sans masque ni attente du JS :

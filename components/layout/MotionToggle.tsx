@@ -21,12 +21,12 @@ export function MotionToggle({ variant = "full", className = "", tone = "dark" }
     <span
       aria-hidden="true"
       className={`relative inline-flex h-[18px] w-8 shrink-0 items-center border transition-colors duration-300 ${
-        reduced ? (dark ? "border-lime bg-lime" : "border-navy bg-navy") : dark ? "border-cloud/40" : "border-navy/40"
+        reduced ? (dark ? "border-rouge bg-rouge" : "border-encre bg-encre") : dark ? "border-papier/40" : "border-encre/40"
       }`}
     >
       <span
         className={`absolute h-[10px] w-[10px] transition-[transform,background-color] duration-300 ease-out ${
-          reduced ? `translate-x-[17px] ${dark ? "bg-navy" : "bg-lime"}` : `translate-x-[3px] ${dark ? "bg-cloud" : "bg-navy"}`
+          reduced ? `translate-x-[17px] ${dark ? "bg-encre" : "bg-rouge"}` : `translate-x-[3px] ${dark ? "bg-papier" : "bg-encre"}`
         }`}
       />
     </span>
@@ -40,7 +40,7 @@ export function MotionToggle({ variant = "full", className = "", tone = "dark" }
       aria-label={variant === "compact" ? t("label") : undefined}
       title={variant === "compact" ? t("label") : undefined}
       onClick={() => setReducedMotion(!reduced)}
-      className={`group inline-flex min-h-[44px] items-center gap-3 transition-colors ${dark ? "text-cloud/80 hover:text-cloud" : "text-navy/80 hover:text-navy"} ${className}`}
+      className={`group inline-flex min-h-[44px] items-center gap-3 transition-colors ${dark ? "text-papier/80 hover:text-papier" : "text-encre/80 hover:text-encre"} ${className}`}
     >
       {variant === "full" && <span className="eyebrow">{t("label")}</span>}
       {variant === "compact" && <span className="eyebrow hidden 2xl:inline">{t("short")}</span>}

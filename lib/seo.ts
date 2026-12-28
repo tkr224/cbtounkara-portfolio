@@ -26,7 +26,7 @@ type PageMeta = {
   title: string;
   description: string;
   ogAlt: string;
-  /** Titre complet sans le gabarit « · Celso Tounkara® » (accueil). */
+  /** Titre complet sans le gabarit « · CB Tounkara » (accueil). */
   absoluteTitle?: boolean;
 };
 

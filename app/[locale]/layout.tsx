@@ -5,29 +5,28 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { BOOT_SCRIPT } from "@/lib/boot";
-import { BRAND_NAME, EMAIL, GITHUB_LINK, SITE_NAME, SITE_URL } from "@/lib/site";
+import { BRAND_NAME, EMAIL, FOUNDER, GITHUB_LINK, INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import { MotionProvider } from "@/components/motion/MotionProvider";
-import { Intro } from "@/components/motion/Intro";
-import { Cursor } from "@/components/motion/Cursor";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 
-// Polices auto-hébergées (la build ne dépend pas de Google Fonts).
-// Figtree : texte courant. Archivo : titres, avec ses axes graisse et largeur.
-const figtree = localFont({
-  src: "../fonts/Figtree-Variable.woff2",
-  weight: "400 800",
-  variable: "--font-figtree",
+// Police auto-hébergée (la build ne dépend pas de Google Fonts) : Outfit,
+// ronde et géométrique comme le nom « Tounkara » du logo.
+const outfit = localFont({
+  src: "../fonts/Outfit-Variable.woff2",
+  weight: "100 900",
+  variable: "--font-outfit",
   display: "swap",
 });
 
-const archivo = localFont({
-  src: "../fonts/Archivo-Variable.woff2",
-  weight: "100 900",
-  variable: "--font-archivo",
+// Écriture manuscrite, seulement pour la page de cahier du voyage.
+const caveat = localFont({
+  src: "../fonts/Caveat-600.woff2",
+  weight: "600",
+  variable: "--font-main",
   display: "swap",
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+  preload: false,
 });
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
@@ -47,12 +46,13 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     applicationName: BRAND_NAME,
     authors: [{ name: SITE_NAME, url: SITE_URL }],
     creator: SITE_NAME,
-    robots: { index: true, follow: true },
+    // Les adresses de test ne doivent jamais apparaître dans Google.
+    robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: "#102C40",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
@@ -63,28 +63,26 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "common" });
 
-  const personJsonLd = {
+  const studioJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
+    "@type": "Organization",
     name: SITE_NAME,
     url: SITE_URL,
-    image: `${SITE_URL}/celso.jpg`,
-    jobTitle: "Digital Creator",
+    logo: `${SITE_URL}/icon-512.png`,
     email: `mailto:${EMAIL}`,
-    address: { "@type": "PostalAddress", addressLocality: "Conakry", addressCountry: "GN" },
+    founder: { "@type": "Person", name: FOUNDER },
     sameAs: [GITHUB_LINK],
   };
 
   return (
-    <html lang={locale} className={`${figtree.variable} ${archivo.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${outfit.variable} ${caveat.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(studioJsonLd) }} />
       </head>
       <body className="min-h-screen font-sans antialiased">
         <NextIntlClientProvider>
           <MotionProvider>
-            <Intro />
             <a href="#main" className="skip-link">
               {t("skipToContent")}
             </a>
@@ -94,7 +92,6 @@ export default async function LocaleLayout({ children, params }: Props) {
             </main>
             <Footer locale={locale as Locale} />
             <PageTransition />
-            <Cursor />
           </MotionProvider>
         </NextIntlClientProvider>
       </body>

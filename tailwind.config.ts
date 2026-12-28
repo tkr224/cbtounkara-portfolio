@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 /** Couleur pilotée par une variable CSS (app/globals.css), compatible avec
- *  les modificateurs d'opacité de Tailwind (`bg-navy/80`). */
+ *  les modificateurs d'opacité de Tailwind (`bg-encre/80`). */
 const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 const config: Config = {
@@ -10,13 +10,13 @@ const config: Config = {
     extend: {
       colors: {
         // Palette 60 / 30 / 10 : à modifier dans :root (app/globals.css).
-        navy: token("navy"),
-        cloud: token("cloud"),
-        lime: token("lime"),
+        encre: token("encre"),
+        papier: token("papier"),
+        rouge: token("rouge"),
       },
       fontFamily: {
-        sans: ["var(--font-figtree)", "system-ui", "-apple-system", "sans-serif"],
-        display: ["var(--font-archivo)", "var(--font-figtree)", "system-ui", "sans-serif"],
+        sans: ["var(--font-outfit)", "system-ui", "sans-serif"],
+        display: ["var(--font-outfit)", "system-ui", "sans-serif"],
       },
       maxWidth: {
         wide: "1440px",

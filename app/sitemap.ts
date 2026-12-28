@@ -4,7 +4,7 @@ import { languageAlternates, localizedPath } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { PROJECTS } from "@/data/projects";
 
-const ROUTES = ["/", "/realisations", "/services", "/contact", ...PROJECTS.map((p) => `/realisations/${p.slug}`)];
+const ROUTES = ["/", "/realisations", "/services", "/contact", "/confidentialite", ...PROJECTS.map((p) => `/realisations/${p.slug}`)];
 
 const absolute = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
 

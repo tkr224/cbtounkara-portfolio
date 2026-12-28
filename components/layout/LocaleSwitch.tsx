@@ -24,7 +24,7 @@ export function LocaleSwitch({ className = "", tone = "dark" }: { className?: st
           return (
             <li key={locale} className="flex items-center">
               {i > 0 && (
-                <span aria-hidden="true" className={`px-0.5 ${dark ? "text-cloud/60" : "text-navy/60"}`}>
+                <span aria-hidden="true" className={`px-0.5 ${dark ? "text-papier/60" : "text-encre/60"}`}>
                   /
                 </span>
               )}
@@ -37,7 +37,7 @@ export function LocaleSwitch({ className = "", tone = "dark" }: { className?: st
                 aria-current={active ? "true" : undefined}
                 onClick={() => rememberLocale(locale)}
                 className={`eyebrow inline-flex min-h-[44px] min-w-[36px] items-center justify-center transition-colors ${
-                  active ? (dark ? "text-lime" : "text-navy underline decoration-2 underline-offset-4") : dark ? "text-cloud/65 hover:text-cloud" : "text-navy/70 hover:text-navy"
+                  active ? (dark ? "text-rouge" : "text-encre underline decoration-2 underline-offset-4") : dark ? "text-papier/65 hover:text-papier" : "text-encre/70 hover:text-encre"
                 }`}
               >
                 {locale.toUpperCase()}

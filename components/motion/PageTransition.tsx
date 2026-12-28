@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { isReducedMotion } from "@/lib/motion";
-import { scrollToTop } from "@/lib/scroll";
+import { scrollToHash, scrollToTop } from "@/lib/scroll";
 
 const COVER = 0.26; // s : le volet monte
 const REVEAL = 0.3; // s : il libère la nouvelle page (total < 0,6 s)
@@ -27,7 +27,7 @@ function internalTarget(event: MouseEvent): URL | null {
 }
 
 /**
- * Volet Midnight Navy entre deux pages. Le clic est intercepté avant le
+ * Volet noir entre deux pages. Le clic est intercepté avant le
  * composant Link de Next (phase de capture) : le volet couvre l'écran, la
  * navigation part, puis le volet se lève sur la nouvelle page.
  * En mode réduit, la navigation reste directe.
@@ -38,13 +38,20 @@ export function PageTransition() {
   const veilRef = useRef<HTMLDivElement>(null);
   const covering = useRef(false);
   const safety = useRef(0);
+  /** Ancre demandée par le lien cliqué (l'adresse n'est pas toujours à jour à temps). */
+  const hash = useRef("");
 
   const reveal = () => {
     const veil = veilRef.current;
     if (!veil || !covering.current) return;
     covering.current = false;
     window.clearTimeout(safety.current);
-    scrollToTop();
+    if (hash.current) {
+      const target = hash.current;
+      scrollToHash(target);
+      // Lenis et Next recalculent la page juste après : on confirme la position.
+      window.setTimeout(() => scrollToHash(target), 120);
+    } else scrollToTop();
     gsap.to(veil, {
       yPercent: -100,
       duration: REVEAL,
@@ -64,6 +71,7 @@ export function PageTransition() {
 
       event.preventDefault();
       covering.current = true;
+      hash.current = url.hash;
       gsap.killTweensOf(veil);
       gsap.fromTo(
         veil,
@@ -96,9 +104,9 @@ export function PageTransition() {
     <div
       ref={veilRef}
       aria-hidden="true"
-      className="page-veil pointer-events-none fixed inset-0 z-[110] bg-navy"
+      className="page-veil pointer-events-none fixed inset-0 z-[110] bg-encre"
     >
-      <span className="absolute inset-x-0 top-0 h-[3px] bg-lime" />
+      <span className="absolute inset-x-0 top-0 h-[3px] bg-rouge" />
     </div>
   );
 }
