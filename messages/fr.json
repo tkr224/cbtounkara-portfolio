@@ -214,7 +214,9 @@
     },
     "pp": {
       "paid": "C’est payé",
-      "how": "Avec ton mobile money"
+      "how": "Avec ton mobile money",
+      "refused": "Refusé",
+      "card": "Paiement par carte"
     },
     "ca": {
       "line1": "Mes cours, mes",
@@ -235,7 +237,9 @@
     "soonText": "Le prochain projet est en route.",
     "clientTitle": "Besoin d’un site ou d’une appli ?",
     "clientServices": "Services et tarifs",
-    "clientContact": "Nous écrire"
+    "clientContact": "Nous écrire",
+    "noted": "Noté !",
+    "soonHint": "Cherche un peu."
   },
   "film": {
     "open": "Voir le film",

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { CALENDLY_LINK, EMAIL, FOUNDER, GITHUB_LINK, NAV_ITEMS, SITE_NAME, WHATSAPP_LINK } from "@/lib/site";
+import { Trois } from "@/components/motion/Trois";
 import { LocaleSwitch } from "./LocaleSwitch";
 import { Logo } from "./Logo";
 import { MotionToggle } from "./MotionToggle";
@@ -56,7 +57,9 @@ export async function Footer({ locale }: { locale: Locale }) {
             </ul>
           </div>
         </div>
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-papier/20 pt-5 text-[15px] text-papier/75">
+        <div className="relative mt-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-papier/20 pt-5 text-[15px] text-papier/75">
+          {/* Les trois points, posés sur la ligne. */}
+          <Trois className="trois-clair absolute bottom-full right-0 text-[34px] md:text-[42px]" />
           <p>
             © {new Date().getFullYear()} {SITE_NAME}
           </p>

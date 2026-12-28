@@ -5,12 +5,12 @@ import { useEffect, useRef } from "react";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/layout/Logo";
 import { CB, NOM } from "@/lib/marque";
-import { useReducedMotion } from "@/lib/motion";
-import { getLenis } from "@/lib/scroll";
-import { cl, io, LETTRES, mix, ou, p, SCENES, type Pieces } from "./scenes";
+import { hasFinePointer, useReducedMotion } from "@/lib/motion";
+import { arrivee } from "./arrivee";
+import { cl, DESSIN, DEVANT, ICONES, io, LETTRES, mix, ou, p, SCENES, VOLS, type Pieces } from "./scenes";
 
 /** Longueur de chaque étape, en hauteurs d'écran : ouverture, six projets, fin. */
-const LONGUEURS = [0.9, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7, 2];
+const LONGUEURS = [0.9, 2, 2, 2, 2, 2, 2, 2];
 const DEBUTS = LONGUEURS.map((_, i) => LONGUEURS.slice(0, i).reduce((a, b) => a + b, 0));
 const TOTAL = LONGUEURS.reduce((a, b) => a + b, 0);
 
@@ -32,7 +32,8 @@ const NOMS: Record<string, string> = {
   doigtee: "Doigtée",
 };
 
-type Morceau = { e: HTMLElement; x: number; y: number; k: number };
+/** `z` : profondeur. Les couches proches bougent plus vite que les lointaines. */
+type Morceau = { e: HTMLElement; x: number; y: number; k: number; z: number };
 
 export function Voyage() {
   const t = useTranslations("voyage");
@@ -73,6 +74,8 @@ export function Voyage() {
     let petit = false;
     let boite = { x: 0, y: 0, k: 1 };
     let morceaux: Morceau[][] = [];
+    // La souris décale un peu les couches : c'est ce qui donne la profondeur.
+    const souris = { x: 0, y: 0, bx: 0, by: 0 };
 
     const mesure = () => {
       W = root.clientWidth;
@@ -88,27 +91,29 @@ export function Voyage() {
           e.style.transform = "none";
           const r = e.getBoundingClientRect();
           e.style.transform = avant;
-          return { e, x: r.left + r.width / 2, y: r.top + r.height / 2, k: e.closest("[data-boite]") ? k : 1 };
+          return { e, x: r.left + r.width / 2, y: r.top + r.height / 2, k: e.closest("[data-boite]") ? k : 1, z: Number(e.dataset.z ?? 0) };
         }),
       );
     };
 
     /** Spirale : chaque morceau tourne autour du point en rétrécissant, les plus proches d'abord. */
-    const aspire = (i: number, a: number) => {
+    const aspire = (i: number, a: number, s: number) => {
       const max = Math.hypot(W, H) / 2;
       for (const m of morceaux[i]) {
         const dx = m.x - W / 2;
         const dy = m.y - H / 2;
         const g = cl(a * 1.45 - 0.45 * (Math.hypot(dx, dy) / max));
+        const ox = -souris.x * m.z * 0.22;
+        const oy = (0.5 - s) * m.z - souris.y * m.z * 0.16;
         if (g <= 0) {
-          m.e.style.transform = "none";
+          m.e.style.transform = m.z ? `translate3d(${ox}px,${oy}px,0)` : "none";
           continue;
         }
         const e = g * g * (3 - 2 * g);
         const an = e * 3.4;
         const c = Math.cos(an) * (1 - e);
-        const s = Math.sin(an) * (1 - e);
-        m.e.style.transform = `translate3d(${(dx * c - dy * s - dx) / m.k}px,${(dx * s + dy * c - dy) / m.k}px,0) rotate(${an}rad) scale(${1 - e})`;
+        const n = Math.sin(an) * (1 - e);
+        m.e.style.transform = `translate3d(${(dx * c - dy * n - dx) / m.k + ox * (1 - e)}px,${(dx * n + dy * c - dy) / m.k + oy * (1 - e)}px,0) rotate(${an}rad) scale(${1 - e})`;
       }
     };
 
@@ -220,7 +225,7 @@ export function Voyage() {
       const taille = mix(r, r * 0.8, part) * (1 - rentre) + r * rentre;
       place(X, Y, taille * (1 + 0.5 * Math.sin(a * Math.PI)), X - derniere[0], Y - derniere[1]);
       derniere = [X, Y];
-      aspire(i, a);
+      aspire(i, a, s);
       const texte = p(u, 0.1, 0.22);
       pieces[i].texte?.forEach((e, k) => {
         const q = ou(cl(texte * 1.5 - k * 0.2));
@@ -238,14 +243,23 @@ export function Voyage() {
       // Petite inertie : le mouvement reste doux même avec une molette crantée.
       vu = vu < 0 || Math.abs(but - vu) > 1.6 ? but : vu + (but - vu) * 0.2;
       if (Math.abs(but - vu) < 0.0006) vu = but;
+      souris.x += (souris.bx - souris.x) * 0.08;
+      souris.y += (souris.by - souris.y) * 0.08;
+      const bouge = Math.abs(souris.bx - souris.x) + Math.abs(souris.by - souris.y) > 0.004;
       dessine(vu);
-      if (vu !== but) cadre = requestAnimationFrame(boucle);
+      if (vu !== but || bouge) cadre = requestAnimationFrame(boucle);
     };
     const suit = () => {
       const dedans = window.scrollY < root.offsetTop + root.offsetHeight - H * 0.35;
       if (dedans) html.dataset.voyage = "on";
       else delete html.dataset.voyage;
       if (!cadre && window.scrollY < root.offsetTop + root.offsetHeight + H) cadre = requestAnimationFrame(boucle);
+    };
+    const regarde = (e: PointerEvent) => {
+      if (html.dataset.voyage !== "on") return;
+      souris.bx = (e.clientX / W) * 2 - 1;
+      souris.by = (e.clientY / H) * 2 - 1;
+      if (!cadre) cadre = requestAnimationFrame(boucle);
     };
     const refait = () => {
       mesure();
@@ -259,31 +273,23 @@ export function Voyage() {
     suit();
     window.addEventListener("scroll", suit, { passive: true });
     window.addEventListener("resize", refait);
+    if (hasFinePointer()) window.addEventListener("pointermove", regarde, { passive: true });
     document.fonts?.ready.then(refait);
     window.addEventListener("load", refait);
     return () => {
       cancelAnimationFrame(cadre);
       window.removeEventListener("scroll", suit);
       window.removeEventListener("resize", refait);
+      window.removeEventListener("pointermove", regarde);
       window.removeEventListener("load", refait);
       delete html.dataset.voyage;
     };
   }, [reduced]);
 
-  const passer = () => {
-    const but = document.getElementById("accueil");
-    if (!but) return;
-    const lenis = getLenis();
-    const haut = but.getBoundingClientRect().top + window.scrollY;
-    if (lenis) lenis.scrollTo(haut, { immediate: true, force: true });
-    else window.scrollTo({ top: haut, behavior: "instant" });
-    but.focus({ preventScroll: true });
-  };
-
   const phrase = (slug: (typeof PROJETS)[number]["slug"]) => t(`phrases.${slug}`);
 
   return (
-    <section ref={racine} aria-label={t("label")} className="voyage relative bg-papier text-encre" style={{ height: `${(TOTAL + 1) * 100}lvh` }}>
+    <section ref={racine} data-nav="light" aria-label={t("label")} className="voyage relative bg-papier text-encre" style={{ height: `${(TOTAL + 1) * 100}lvh` }}>
       <div className="sticky top-0 h-[100lvh] overflow-hidden">
         {/* Ouverture : les trois points. */}
         <div data-panneau className="absolute inset-0 bg-papier">
@@ -327,6 +333,10 @@ export function Voyage() {
             <div data-boite aria-hidden="true" className="boite">
               <Decor slug={slug} t={t} />
             </div>
+            {/* Ce qui passe devant le point. */}
+            <div data-boite aria-hidden="true" className="boite pointer-events-none z-[25]">
+              <Avant slug={slug} />
+            </div>
           </div>
         ))}
 
@@ -349,7 +359,7 @@ export function Voyage() {
             <circle data-stylo r="0" fill="#080808" />
           </svg>
           <div data-entrer className="invisible absolute inset-x-0 top-[70%] flex justify-center min-[900px]:top-[73%]">
-            <button type="button" onClick={passer} className="btn-rouge min-h-[56px] px-10 text-[19px]">
+            <button type="button" onClick={() => arrivee(true)} className="btn-rouge min-h-[56px] px-10 text-[19px]">
               {t("enter")}
             </button>
           </div>
@@ -360,7 +370,7 @@ export function Voyage() {
         {/* Logo, bouton Passer et repère de progression. */}
         <div className="voyage-haut absolute inset-x-5 top-5 z-30 flex items-center justify-between min-[900px]:inset-x-[max(5vw,2.5rem)] min-[900px]:top-8">
           <Logo seul className="h-9 w-auto min-[900px]:h-11" />
-          <button type="button" onClick={passer} className="min-h-[44px] rounded-[12px] border-2 border-current px-5 text-[17px] font-semibold transition-colors hover:border-rouge hover:bg-rouge hover:text-papier">
+          <button type="button" onClick={() => arrivee(false)} className="min-h-[44px] rounded-[12px] border-2 border-current px-5 text-[17px] font-semibold transition-colors hover:border-rouge hover:bg-rouge hover:text-papier">
             {t("skip")}
           </button>
         </div>
@@ -379,12 +389,129 @@ const img = (src: string, className: string, style?: React.CSSProperties) => (
   <img src={`/voyage/${src}.webp`} alt="" loading="lazy" decoding="async" className={className} style={style} />
 );
 
+/** Une annonce, découpée dans la planche de 5 × 2 images. */
+const annonce = ([x, y, w, z, n]: (typeof VOLS)[number], i: number, k: string) => (
+  <div key={`${k}${i}`} data-m data-z={z} className="absolute" style={{ left: x, top: y, width: w, height: w * 1.25 }}>
+    <div
+      data-k={k}
+      className="h-full w-full rounded-[14px] border-[3px] border-encre bg-papier"
+      style={{ backgroundImage: "url(/voyage/annonces.webp)", backgroundSize: "500% 200%", backgroundPosition: `${(n % 5) * 25}% ${Math.floor(n / 5) * 100}%` }}
+    />
+  </div>
+);
+
+const fondIcone = (n: number): React.CSSProperties => ({
+  backgroundImage: "url(/voyage/abonnements.webp)",
+  backgroundSize: "500% 400%",
+  backgroundPosition: `${(n % 5) * 25}% ${(Math.floor(n / 5) * 100) / 3}%`,
+});
+
+/** La couche la plus proche : elle passe devant le point. */
+function Avant({ slug }: { slug: (typeof PROJETS)[number]["slug"] }) {
+  if (slug === "trouvetout224") return <>{DEVANT.map((v, i) => annonce(v, i, "devant"))}</>;
+  if (slug === "carnet-plus") {
+    return (
+      <>
+        <svg data-m data-z="190" className="absolute left-[500px] top-[515px]" width="400" height="120" viewBox="0 0 400 120">
+          <g data-k="outil" className="piece-svg">
+            <g transform="rotate(-7 200 60)">
+              <rect x="4" y="26" width="392" height="66" rx="10" fill="#C8E6DE" />
+              {Array.from({ length: 24 }, (_, i) => (
+                <path key={i} d={`M${20 + i * 15.6} 26v${i % 5 ? 14 : 26}`} stroke="#0f6a58" strokeWidth="3" />
+              ))}
+            </g>
+          </g>
+        </svg>
+        <svg data-m data-z="260" className="absolute left-[-70px] top-[400px]" width="130" height="240" viewBox="0 0 130 240">
+          <g data-k="outil" className="piece-svg">
+            <g transform="rotate(24 65 120)">
+              <path d="M45 60L65 12L85 60Z" fill="#fff" />
+              <path d="M57 31L65 12L73 31Z" fill="#1f3fae" />
+              <rect x="45" y="60" width="40" height="140" fill="#1f3fae" />
+              <rect x="45" y="200" width="40" height="26" rx="8" fill="#f0a29b" />
+            </g>
+          </g>
+        </svg>
+      </>
+    );
+  }
+  if (slug === "pres-dici") {
+    // Des arbres vus du dessus, plus proches que les rues.
+    return (
+      <>
+        {(
+          [
+            [60, 268, 80, 90],
+            [20, 640, 120, 130],
+            [470, 610, 80, 80],
+            [740, 380, 110, 120],
+            [386, -60, 90, 110],
+          ] as const
+        ).map(([x, y, w, z], i) => (
+          <div key={i} data-m data-z={z} className="absolute" style={{ left: x, top: y, width: w, height: w }}>
+            <i data-k="toit" className="block h-full w-full rounded-full bg-[#a5cf2f] shadow-[inset_0_0_0_10px_#b9e23c]" />
+          </div>
+        ))}
+      </>
+    );
+  }
+  return null;
+}
+
+/** Les pâtés de maisons : [gauche, haut, largeur, hauteur]. Les rues sont le vide entre eux. */
+const PATES = [
+  [-40, -160, 330, 210],
+  [370, -160, 270, 210],
+  [720, -160, 260, 210],
+  [-40, 100, 330, 160],
+  [370, 100, 270, 160],
+  [720, 100, 260, 160],
+  [-40, 340, 330, 160],
+  [370, 340, 270, 160],
+  [720, 340, 260, 160],
+  [-40, 580, 330, 190],
+  [370, 580, 270, 190],
+  [720, 580, 260, 190],
+  [-40, 820, 330, 190],
+  [370, 820, 270, 190],
+  [720, 820, 260, 190],
+];
+
+/** Les lettres du logo Doigtée, une par une. */
+const DOIGTEE = [
+  <path key="d" fill="currentColor" d="M14.40 0.00V-12.00H32.60Q40.40 -12.00 45.85 -15.15Q51.30 -18.30 54.15 -23.80Q57.00 -29.30 57.00 -36.40Q57.00 -43.40 54.20 -48.70Q51.40 -54.00 45.95 -57.00Q40.50 -60.00 32.60 -60.00H14.70V-72.00H32.60Q44.70 -72.00 53.70 -67.65Q62.70 -63.30 67.65 -55.25Q72.60 -47.20 72.60 -36.20Q72.60 -25.20 67.60 -17.05Q62.60 -8.90 53.65 -4.45Q44.70 0.00 32.70 0.00ZM5.00 0.00V-72.00H20.40V0.00Z" />,
+  <g key="o">
+    <circle cx="103.6" cy="-25.5" r="21" fill="#fff" stroke="currentColor" strokeWidth="12" />
+    <circle cx="103.6" cy="-25.5" r="16" fill="#cfcfcf" />
+    <circle data-k="oeil" cx="103.6" cy="-25.5" r="8.6" fill="#080808" />
+  </g>,
+  <g key="i" fill="#3d82ff">
+    <rect x="136.6" y="-74.5" width="21" height="17" rx="5.5" />
+    <path d="M136.6 0V-41.5a10.5 10.5 0 0 1 21 0V0Z" />
+  </g>,
+  <g key="g">
+    <circle cx="190.6" cy="-25.5" r="21" fill="#fff" stroke="currentColor" strokeWidth="12" />
+    <circle cx="190.6" cy="-25.5" r="16" fill="#cfcfcf" />
+    <circle data-k="oeil" cx="190.6" cy="-25.5" r="8.6" fill="#080808" />
+    <path d="M213.60 -52.00V4C213.60 16 204.60 19 190.60 19C180.60 19 173.60 16 166.60 11" fill="none" stroke="currentColor" strokeWidth="12" />
+  </g>,
+  <path key="t" fill="currentColor" d="M253.30 1.10Q243.50 1.10 238.75 -3.65Q234.00 -8.40 234.00 -18.10V-62.40L249.00 -68.00V-17.60Q249.00 -14.20 250.90 -12.50Q252.80 -10.80 256.80 -10.80Q258.30 -10.80 259.60 -11.10Q260.90 -11.40 262.20 -11.80V-0.40Q260.90 0.30 258.55 0.70Q256.20 1.10 253.30 1.10ZM224.50 -39.60V-51.00H262.20V-39.60Z" />,
+  <path key="e1" fill="currentColor" d="M293.20 1.00Q284.70 1.00 278.40 -2.35Q272.10 -5.70 268.65 -11.70Q265.20 -17.70 265.20 -25.50Q265.20 -33.40 268.65 -39.35Q272.10 -45.30 278.30 -48.65Q284.50 -52.00 292.70 -52.00Q300.60 -52.00 306.40 -48.80Q312.20 -45.60 315.40 -39.90Q318.60 -34.20 318.60 -26.50Q318.60 -24.90 318.50 -23.55Q318.40 -22.20 318.20 -21.00H274.00V-30.90H306.10L303.50 -29.10Q303.50 -35.30 300.55 -38.25Q297.60 -41.20 292.50 -41.20Q286.60 -41.20 283.35 -37.20Q280.10 -33.20 280.10 -25.20Q280.10 -17.40 283.35 -13.60Q286.60 -9.80 293.10 -9.80Q296.70 -9.80 299.30 -11.00Q301.90 -12.20 303.20 -14.90H317.30Q314.80 -7.50 308.75 -3.25Q302.70 1.00 293.20 1.00ZM296.60 -58.30H283.40L293.30 -74.00H313.10Z" />,
+  <path key="e2" fill="currentColor" d="M348.60 1.00Q340.10 1.00 333.80 -2.35Q327.50 -5.70 324.05 -11.70Q320.60 -17.70 320.60 -25.50Q320.60 -33.40 324.05 -39.35Q327.50 -45.30 333.70 -48.65Q339.90 -52.00 348.10 -52.00Q356.00 -52.00 361.80 -48.80Q367.60 -45.60 370.80 -39.90Q374.00 -34.20 374.00 -26.50Q374.00 -24.90 373.90 -23.55Q373.80 -22.20 373.60 -21.00H329.40V-30.90H361.50L358.90 -29.10Q358.90 -35.30 355.95 -38.25Q353.00 -41.20 347.90 -41.20Q342.00 -41.20 338.75 -37.20Q335.50 -33.20 335.50 -25.20Q335.50 -17.40 338.75 -13.60Q342.00 -9.80 348.50 -9.80Q352.10 -9.80 354.70 -11.00Q357.30 -12.20 358.60 -14.90H372.70Q370.20 -7.50 364.15 -3.25Q358.10 1.00 348.60 1.00Z" />,
+];
+
+/** La déchirure du cours : le même zigzag pour les deux moitiés. */
+const DENTS = Array.from({ length: 15 }, (_, i) => `${i % 2 ? 55 : 46}% ${(i * 100) / 14}%`);
+const GAUCHE = `polygon(0 0,${DENTS.join(",")},0 100%)`;
+const DROITE = `polygon(100% 0,${DENTS.join(",")},100% 100%)`;
+
 /** Le décor de chaque projet, dans un cadre de 800 × 600. */
 function Decor({ slug, t }: { slug: (typeof PROJETS)[number]["slug"]; t: ReturnType<typeof useTranslations> }) {
   switch (slug) {
     case "trouvetout224":
       return (
         <>
+          {VOLS.map((v, i) => annonce(v, i, "vol"))}
           <div data-m className="absolute left-[130px] top-[50px] w-[650px]">
             <div data-k="ecran">{img("trouvetout224", "block w-full rounded-[22px] border-[5px] border-encre")}</div>
           </div>
@@ -405,16 +532,28 @@ function Decor({ slug, t }: { slug: (typeof PROJETS)[number]["slug"]; t: ReturnT
     case "passpay":
       return (
         <>
+          {ICONES.map(([x, y, w, z, n], i) => (
+            <div key={i} data-m data-z={z} className="absolute" style={{ left: x, top: y, width: w, height: w }}>
+              <div data-k="icone" className="h-full w-full [clip-path:inset(8%_round_17%)]" style={fondIcone(n)} />
+            </div>
+          ))}
           <div data-m className="absolute left-[60px] top-[10px]">
             <div data-k="planche" className="grid h-[560px] w-[680px] grid-cols-5 place-items-center rounded-[36px] bg-papier p-6">
               {Array.from({ length: 20 }, (_, i) => (
-                <span
-                  key={i}
-                  data-k="tuile"
-                  className="block h-[112px] w-[112px]"
-                  style={{ backgroundImage: "url(/voyage/abonnements.webp)", backgroundSize: "500% 400%", backgroundPosition: `${(i % 5) * 25}% ${(Math.floor(i / 5) * 100) / 3}%` }}
-                />
+                <span key={i} data-k="tuile" className="block h-[112px] w-[112px]" style={fondIcone(i)} />
               ))}
+            </div>
+          </div>
+          <div data-m className="absolute left-[170px] top-[200px]">
+            <div data-k="refus" className="flex w-[460px] items-center gap-6 rounded-[30px] border-[5px] border-rouge bg-papier p-7 text-encre">
+              <svg width="84" height="84" viewBox="0 0 100 100" className="shrink-0">
+                <circle cx="50" cy="50" r="50" fill="rgb(var(--rouge))" />
+                <path d="M33 33L67 67M67 33L33 67" fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round" />
+              </svg>
+              <p>
+                <b className="block text-[44px] font-bold leading-none">{t("pp.refused")}</b>
+                <span className="mt-2 block text-[23px]">{t("pp.card")}</span>
+              </p>
             </div>
           </div>
           <div data-m className="absolute left-[230px] top-[330px]">
@@ -434,13 +573,32 @@ function Decor({ slug, t }: { slug: (typeof PROJETS)[number]["slug"]; t: ReturnT
     case "karan":
       return (
         <>
-          <div data-m className="absolute left-[6px] top-[120px] w-[262px]">
-            <div data-k="cours">{img("cours", "block w-full rounded-[18px] border-4 border-encre")}</div>
+          {(
+            [
+              ["π", 40, -130, 190, 40],
+              ["√x", 470, -130, 170, 70],
+              ["∞", -50, 440, 210, 90],
+              ["Σ", 700, 560, 220, 60],
+              ["x²", 300, 580, 190, 110],
+            ] as const
+          ).map(([c, x, y, h, z]) => (
+            <div key={c} data-m data-z={z} className="absolute" style={{ left: x, top: y }}>
+              <span data-k="signe" className="block font-semibold leading-none text-[#d9e8f7]" style={{ fontFamily: "var(--font-main), cursive", fontSize: h }}>
+                {c}
+              </span>
+            </div>
+          ))}
+          <div data-m className="absolute left-[-6px] top-[100px] h-[350px] w-[262px]">
+            {[GAUCHE, DROITE].map((forme, i) => (
+              <div key={i} data-k="moitie" className="absolute inset-0">
+                {img("cours", "block w-full rounded-[18px] border-4 border-encre", { clipPath: forme })}
+              </div>
+            ))}
           </div>
-          <svg data-m className="absolute left-[268px] top-[290px]" width="70" height="60" viewBox="0 0 70 60">
-            <path data-k="fleche" pathLength={1} strokeDasharray="1 2" d="M4 44C20 14 40 10 62 30M62 30l-3-17M62 30l-17 3" fill="none" stroke="#1971C2" strokeWidth="6" strokeLinecap="round" />
-          </svg>
-          <div data-m className="absolute left-[350px] top-[50px] w-[240px]">
+          <div data-m data-z="30" className="absolute left-[-8px] top-[190px] w-[256px]">
+            <div data-k="quiz">{img("quiz", "block w-full rounded-[22px] border-[5px] border-encre")}</div>
+          </div>
+          <div data-m className="absolute left-[262px] top-[50px] w-[240px]">
             <div data-k="fiche" className="h-[505px] overflow-hidden rounded-[30px] border-[5px] border-encre bg-papier">
               {img("fiche", "block w-full")}
             </div>
@@ -449,18 +607,37 @@ function Decor({ slug, t }: { slug: (typeof PROJETS)[number]["slug"]; t: ReturnT
             <div data-k="salut" className="absolute inset-0 origin-bottom">{img("k-salut", "h-full w-full object-contain")}</div>
             <div data-k="joie" className="absolute inset-0 origin-bottom">{img("k-joie", "h-full w-full object-contain")}</div>
           </div>
+          <div data-m data-z="50" className="absolute left-[492px] top-[190px] w-[132px]">
+            <div data-k="carte">{img("flash", "block w-full rounded-[16px] border-4 border-encre")}</div>
+          </div>
         </>
       );
     case "carnet-plus":
       return (
         <>
+          <div data-m data-z="50" className="absolute left-[40px] top-[50px] h-[480px] w-[720px]">
+            <div data-k="dessous" className="h-full w-full rounded-[28px] bg-[#0f6a58]" />
+          </div>
+          <div data-m data-z="26" className="absolute left-[40px] top-[50px] h-[480px] w-[720px]">
+            <div data-k="dessous" className="h-full w-full rounded-[28px] bg-[#1f3fae]" />
+          </div>
           <div data-m className="absolute left-[40px] top-[50px]">
-            <div data-k="feuille" className="cahier relative h-[480px] w-[720px] overflow-hidden rounded-[28px] bg-papier text-[#1f3fae]">
-              <p data-k="ligne" className="ecrit absolute left-[110px] top-[118px]">{t("ca.line1")}</p>
-              <p data-k="ligne" className="ecrit absolute left-[110px] top-[214px]">{t("ca.line2")}</p>
+            <div data-k="feuille" className="relative h-[480px] w-[720px] overflow-hidden rounded-[28px] bg-papier text-[#1f3fae]">
+              {/* Deuxième page : un dessin. */}
+              <div className="cahier absolute inset-0">
+                <svg width="720" height="480" viewBox="0 0 720 480" className="absolute inset-0">
+                  <path data-k="dessin" pathLength={1} strokeDasharray="1 2" d={DESSIN} fill="none" stroke="#1f3fae" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              {/* Première page : elle se tourne. */}
+              <div data-k="page" className="cahier absolute inset-0 origin-left bg-papier">
+                <p data-k="ligne" className="ecrit absolute left-[110px] top-[118px]">{t("ca.line1")}</p>
+                <p data-k="ligne" className="ecrit absolute left-[110px] top-[214px]">{t("ca.line2")}</p>
+              </div>
+              <p data-k="ligne" className="ecrit absolute left-[400px] top-[100px] !text-[74px] text-rouge">a²+b²=c²</p>
             </div>
           </div>
-          <div data-m className="absolute right-[70px] top-[82px]">
+          <div data-m data-z="70" className="absolute right-[-10px] top-[14px]">
             <p data-k="puce" className="flex items-center gap-3 rounded-[16px] bg-[#0f6a58] px-5 py-3 text-[25px] font-semibold text-white">
               <svg width="28" height="28" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
                 <path d="M5 15C14 7 26 7 35 15M11 22C16 17 24 17 29 22M5 5L35 35" />
@@ -473,6 +650,29 @@ function Decor({ slug, t }: { slug: (typeof PROJETS)[number]["slug"]; t: ReturnT
     case "pres-dici":
       return (
         <>
+          <svg data-m data-z="24" className="absolute left-0 top-0 overflow-visible" width="800" height="600" viewBox="0 0 800 600">
+            <g data-k="quartier" className="piece-svg">
+              {PATES.map(([x, y, w, h], i) => (
+                <g key={i}>
+                  <rect x={x} y={y} width={w} height={h} rx="16" fill={i === 5 || i === 9 ? "#eef9c9" : "#efefef"} />
+                  {i !== 5 && i !== 9 && <path d={`M${x + w * 0.36} ${y + 14}V${y + h - 14}M${x + w * 0.36} ${y + h * 0.5}H${x + w - 14}M${x + w * 0.7} ${y + h * 0.5}V${y + h - 14}`} stroke="#fff" strokeWidth="6" />}
+                </g>
+              ))}
+            </g>
+          </svg>
+          {(
+            [
+              [170, 484, 40],
+              [262, 590, 40],
+              [282, 372, 40],
+              [376, 392, 40],
+              [282, 236, 40],
+            ] as const
+          ).map(([x, y, w], i) => (
+            <div key={i} data-m className="absolute" style={{ left: x, top: y, width: w, height: w }}>
+              <i data-k="pro" className="pro block h-full w-full rounded-full border-4 border-encre" />
+            </div>
+          ))}
           <span data-m className="absolute left-[40px] top-[490px] block h-[100px] w-[100px]">
             <i data-k="depart" className="block h-full w-full rounded-full bg-[#C8F04A]" />
           </span>
@@ -485,8 +685,8 @@ function Decor({ slug, t }: { slug: (typeof PROJETS)[number]["slug"]; t: ReturnT
           {(
             [
               ["tresses", 520, 160, 260],
-              ["ongles", 130, 90, 140],
-              ["coupe", 430, 450, 130],
+              ["ongles", 90, 96, 160],
+              ["coupe", 436, 352, 140],
             ] as const
           ).map(([f, x, y, w]) => (
             <div key={f} data-m className="absolute" style={{ left: x, top: y, width: w, height: w }}>
@@ -504,16 +704,42 @@ function Decor({ slug, t }: { slug: (typeof PROJETS)[number]["slug"]; t: ReturnT
     case "doigtee":
       return (
         <>
-          <p data-m className="absolute inset-x-0 top-[24px] flex justify-center text-[88px] font-bold leading-none text-papier">
-            {[..."Doigtée"].map((l, i) => (
-              <span key={i} data-k="lettre" className="inline-block">
-                {l}
+          {(
+            [
+              ["Ç", -70, 40, 60, 40],
+              ["?", 770, 60, 76, 70],
+              ["É", -86, 420, 96, 130],
+              ["@", 690, 480, 90, 110],
+              ["&", 90, 560, 70, 60],
+            ] as const
+          ).map(([c, x, y, w, z]) => (
+            <div key={c} data-m data-z={z} className="absolute" style={{ left: x, top: y, width: w, height: w }}>
+              <span data-k="perdue" className="grid h-full w-full place-items-center rounded-[22%] bg-[#262626] font-semibold text-[#8a8a8a]" style={{ fontSize: w * 0.42 }}>
+                {c}
               </span>
+            </div>
+          ))}
+          <svg data-m className="absolute left-[160px] top-[-22px] overflow-visible text-papier" width="480" height="127" viewBox="0 -78 378 100">
+            {DOIGTEE.map((l, i) => (
+              <g key={i} data-k="lettre" className="piece-svg">
+                {l}
+              </g>
             ))}
-          </p>
+          </svg>
+          {/* Les quatre doigts du logo. */}
+          {[
+            [0, 34, 0],
+            [0, 0, 1],
+            [1, 30, 2],
+            [0, 26, 3],
+          ].map(([bleu, haut, i]) => (
+            <div key={i} data-m data-z="20" className="absolute w-[46px]" style={{ left: 286 + i * 62, top: 436 + haut, height: 300 - haut }}>
+              <i data-k="doigt" className={`block h-full w-full rounded-full ${bleu ? "bg-[#3d82ff]" : "bg-papier"}`} />
+            </div>
+          ))}
           {LETTRES.flatMap((ligne, r) =>
             [...ligne].map((c, i) => (
-              <div key={c} data-m className="absolute" style={{ left: 38 + i * 71 + r * 22, top: 172 + r * 82 }}>
+              <div key={c} data-m className="absolute" style={{ left: 38 + i * 71 + r * 22, top: 150 + r * 82 }}>
                 <span data-k="touche" className="touche">
                   {c}
                 </span>

@@ -429,18 +429,252 @@ html[data-voyage="on"]:not([data-motion="reduced"]) .entete {
   color: color-mix(in srgb, #fff calc(var(--appui, 0) * 100%), #080808);
 }
 
-/* Cartes de l'accueil et film. */
+.piece-svg {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pro {
+  background: color-mix(in srgb, #c8f04a calc(var(--allume, 0) * 100%), #fff);
+}
+
+/* Les trois points : ils regardent la souris et clignent. */
+.trois {
+  display: inline-flex;
+  gap: 0.24em;
+  line-height: 1;
+  color: rgb(var(--encre));
+  --pupille: rgb(var(--papier));
+}
+
+.trois-clair {
+  color: rgb(var(--papier));
+  --pupille: rgb(var(--encre));
+}
+
+.trois > span {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.trois i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: currentColor;
+  transform-origin: 50% 100%;
+}
+
+/* Sans souris, ils regardent le titre en dessous. */
+.trois-oeil {
+  display: block;
+  width: 30%;
+  height: 30%;
+  transform: translate3d(55%, 45%, 0);
+  transition: transform 0.12s ease-out;
+}
+
+.trois-oeil::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--pupille);
+}
+
+.vivants .trois-oeil::before {
+  animation: cligne 5.2s infinite;
+}
+
+@keyframes cligne {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* Titre de l'accueil : chaque ligne monte derrière un masque. */
+.ligne-titre {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0 0.14em;
+  margin: -0.06em 0 -0.14em;
+}
+
+/* ---------------------------------------------------------------------------
+   Cartes de l'accueil : chacune rejoue un petit moment quand elle a `.joue`.
+   --------------------------------------------------------------------------- */
 .carte-img {
   transition: transform 0.8s var(--ease-out);
 }
 
-@media (hover: hover) {
-  .carte:hover .carte-img {
-    transform: translate3d(var(--tx, 0), -2.5%, 0) scale(1.03);
-  }
+.carte.joue .carte-img {
+  transform: translate3d(var(--tx, 0), -2.5%, 0) scale(1.03);
+}
 
-  .carte:hover .carte-img.-translate-x-1\/2 {
-    --tx: -50%;
+.carte.joue .carte-img.-translate-x-1\/2 {
+  --tx: -50%;
+}
+
+/* TrouveTout224 : le tampon tombe. */
+.tampon {
+  opacity: 0;
+  transform: rotate(-24deg) scale(2.3);
+  transition:
+    opacity 0.15s,
+    transform 0.3s ease-in;
+}
+
+.joue .tampon {
+  opacity: 1;
+  transform: rotate(-9deg) scale(1);
+  transition-delay: 0.18s;
+}
+
+/* PassPay : les abonnements s'allument depuis le milieu. */
+.abo {
+  opacity: 0.28;
+  filter: grayscale(1);
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+}
+
+.joue .abo {
+  opacity: 1;
+  filter: none;
+  transition-delay: var(--d);
+  animation: abo 0.5s var(--d) var(--ease-out);
+}
+
+@keyframes abo {
+  40% {
+    transform: scale(1.16);
+  }
+}
+
+/* KARAN : le K saute et salue. */
+.k-saute {
+  transform-origin: 50% 80%;
+}
+
+.k-actif {
+  opacity: 0;
+}
+
+.joue .k-actif {
+  opacity: 1;
+}
+
+.joue .k-repos {
+  opacity: 0;
+}
+
+.joue .k-saute {
+  animation: k-saute 0.62s 3;
+}
+
+@keyframes k-saute {
+  0%,
+  100% {
+    transform: scale(1.06, 0.93);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  45% {
+    transform: translate3d(0, -15%, 0) rotate(-4deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+}
+
+/* Carnet+ : un mot s'écrit. */
+.papier {
+  opacity: 0;
+  transform: translate3d(0, 70%, 0) rotate(5deg);
+  transition:
+    opacity 0.2s,
+    transform 0.5s var(--ease-out);
+}
+
+.joue .papier {
+  opacity: 1;
+  transform: rotate(-3deg);
+}
+
+.encre-coule {
+  clip-path: inset(-10px 100% -10px -10px);
+}
+
+.joue .encre-coule {
+  clip-path: inset(-10px -10px -10px -10px);
+  transition: clip-path 0.8s 0.3s linear;
+}
+
+/* Près d'ici : le point choisit une heure. */
+.choisit {
+  opacity: 0;
+}
+
+.joue .choisit {
+  animation: choisit 0.95s ease-in-out;
+}
+
+@keyframes choisit {
+  0% {
+    opacity: 1;
+    transform: translate3d(-150px, -190px, 0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.2, 0.8);
+  }
+  75% {
+    opacity: 1;
+    transform: translate3d(0, -26px, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.joue .heure {
+  background-color: #c8f04a;
+  transition: background-color 0.15s 0.52s;
+}
+
+.surgit {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.7);
+}
+
+.joue .surgit {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.15s 0.85s,
+    transform 0.4s 0.85s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+/* Doigtée : les touches tapent le nom. */
+.joue .frappe {
+  animation: frappe 0.34s calc(var(--d) + 0.15s) 2;
+  animation-iteration-count: 1;
+}
+
+@keyframes frappe {
+  45% {
+    transform: translate3d(0, 14%, 0) scale(0.95);
+    background-color: rgb(var(--rouge));
+    color: #fff;
   }
 }
 
@@ -448,7 +682,10 @@ html[data-voyage="on"]:not([data-motion="reduced"]) .entete {
   background: rgb(var(--encre) / 0.88);
 }
 
-html[data-motion="reduced"] .carte-img,
-html[data-motion="reduced"] .carte:hover .carte-img {
+html[data-motion="reduced"] .carte-img {
   transition: none;
+}
+
+html[data-motion="reduced"] .trois-oeil::before {
+  animation: none;
 }

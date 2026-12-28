@@ -9,6 +9,7 @@ import { lockScroll } from "@/lib/scroll";
 import { LocaleSwitch } from "./LocaleSwitch";
 import { Logo } from "./Logo";
 import { MotionToggle } from "./MotionToggle";
+import { PointsMenu } from "./PointsMenu";
 
 export type Tone = "dark" | "light";
 
@@ -91,7 +92,8 @@ export function Nav({ locale }: { locale: Locale }) {
 
         {/* Ordinateur : liens visibles, page en cours soulignée. */}
         <nav aria-label={t("label")} className="hidden lg:block">
-          <ul className="flex items-center gap-9">
+          <ul className="relative flex items-center gap-9">
+            <PointsMenu page={`${locale}${pathname}`} />
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href);
               return (
@@ -104,11 +106,6 @@ export function Nav({ locale }: { locale: Locale }) {
                     }`}
                   >
                     {t(item.key)}
-                    {/* Repère de la page en cours. */}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-x-0 bottom-2 h-[2px] origin-left transition-transform duration-500 ease-out bg-rouge ${active ? "scale-x-100" : "scale-x-0"}`}
-                    />
                   </Link>
                 </li>
               );
@@ -174,6 +171,13 @@ export function Nav({ locale }: { locale: Locale }) {
                       style={{ transitionDelay: open ? `${120 + i * 60}ms` : "0ms" }}
                     >
                       {t(item.key)}
+                      {active && (
+                        <span aria-hidden="true" className="flex gap-1.5">
+                          {[0, 1, 2].map((n) => (
+                            <i key={n} className="h-2.5 w-2.5 rounded-full bg-rouge" />
+                          ))}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );
