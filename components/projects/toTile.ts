@@ -8,7 +8,7 @@ export type TileData = {
   summary: string;
   cover: string | null;
   film?: Film;
-  portrait?: Film & { cover: string };
+  portrait?: Project["portrait"];
   /** Autre capture, pour les petits cadres. */
   detail?: string | null;
   stack: string[];

@@ -2,7 +2,7 @@
   "meta": {
     "siteName": "CB Tounkara",
     "homeTitle": "CB Tounkara, app studio",
-    "homeDescription": "CB Tounkara is a studio that makes apps: TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici and Doigtée.",
+    "homeDescription": "CB Tounkara is a studio that makes apps: TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici, Doigtée and Dropbrief.",
     "ogAlt": "The CB Tounkara logo"
   },
   "common": {
@@ -45,6 +45,7 @@
     "eyebrow": "Error 404",
     "title": "Page not found.",
     "text": "This page doesn't exist or has moved.",
+    "soon": "Opening soon",
     "back": "Back to home"
   },
   "featured": {
@@ -65,11 +66,12 @@
   },
   "work": {
     "metaTitle": "Projects",
-    "metaDescription": "The six apps by CB Tounkara: TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici and Doigtée.",
+    "metaDescription": "The seven apps by CB Tounkara: TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici, Doigtée and Dropbrief.",
     "title": "Projects",
-    "intro": "Six apps designed and built by the studio."
+    "intro": "Seven apps designed and built by the studio."
   },
   "project": {
+    "soon": "Opening soon",
     "back": "All projects",
     "visit": "Visit website",
     "visitDemo": "View the demo",
@@ -238,6 +240,7 @@
     "clientTitle": "Need a website or an app?",
     "clientServices": "Services and pricing",
     "clientContact": "Write to us",
+    "received": "All received",
     "noted": "Noted!",
     "soonHint": "Look around."
   },

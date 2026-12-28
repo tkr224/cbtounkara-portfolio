@@ -2,7 +2,7 @@
   "meta": {
     "siteName": "CB Tounkara",
     "homeTitle": "CB Tounkara, studio d’applications",
-    "homeDescription": "CB Tounkara est un studio qui crée des applications : TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici et Doigtée.",
+    "homeDescription": "CB Tounkara est un studio qui crée des applications : TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici, Doigtée et Dropbrief.",
     "ogAlt": "Le logo CB Tounkara"
   },
   "common": {
@@ -45,6 +45,7 @@
     "eyebrow": "Erreur 404",
     "title": "Page introuvable.",
     "text": "Cette page n'existe pas ou a changé d'adresse.",
+    "soon": "Bientôt ouvert",
     "back": "Retour à l'accueil"
   },
   "featured": {
@@ -65,11 +66,12 @@
   },
   "work": {
     "metaTitle": "Projets",
-    "metaDescription": "Les six applications du studio CB Tounkara : TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici et Doigtée.",
+    "metaDescription": "Les sept applications du studio CB Tounkara : TrouveTout224, PassPay, KARAN, Carnet+, Près d’ici, Doigtée et Dropbrief.",
     "title": "Projets",
-    "intro": "Six applications pensées et construites par le studio."
+    "intro": "Sept applications pensées et construites par le studio."
   },
   "project": {
+    "soon": "Bientôt ouvert",
     "back": "Tous les projets",
     "visit": "Visiter le site",
     "visitDemo": "Voir la démo",
@@ -238,6 +240,7 @@
     "clientTitle": "Besoin d’un site ou d’une appli ?",
     "clientServices": "Services et tarifs",
     "clientContact": "Nous écrire",
+    "received": "Tout est reçu",
     "noted": "Noté !",
     "soonHint": "Cherche un peu."
   },

@@ -71,7 +71,7 @@ export default async function ProjectPage({ params }: Props) {
     description,
     inLanguage: locale,
     creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-    sameAs: project.url,
+    ...(project.url && { sameAs: project.url }),
   };
 
   const visitLabel = isDemo ? t("visitDemo") : t("visit");
@@ -114,10 +114,14 @@ export default async function ProjectPage({ params }: Props) {
                 <p className="mt-4 font-display text-[18px] font-bold tracking-[0.02em] text-papier">« {project.slogan[locale]} »</p>
               )}
               {/* Sur mobile, le bouton est ici ; sur ordinateur, dans la fiche. */}
+              {project.url ? (
               <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-rouge mt-7 lg:hidden">
                 {visitLabel} <span aria-hidden="true" className="btn-arrow">↗</span>
                 <span className="sr-only">({tCommon("newTab")})</span>
               </a>
+              ) : (
+                <p className="mt-7 inline-block rounded-[14px] border border-papier/40 px-5 py-3 font-semibold text-papier lg:hidden">{t("soon")}</p>
+              )}
             </div>
           </div>
         </div>
@@ -176,6 +180,7 @@ export default async function ProjectPage({ params }: Props) {
                     <dd className="text-[15px] font-medium leading-relaxed text-encre/85">{stack.join(" · ")}</dd>
                   </div>
                 )}
+                {project.url && (
                 <div className="grid grid-cols-[8rem_1fr] gap-4 border-b border-encre/15 py-4">
                   <dt className="eyebrow pt-1 text-encre/70">{t("site")}</dt>
                   <dd>
@@ -190,11 +195,16 @@ export default async function ProjectPage({ params }: Props) {
                     </a>
                   </dd>
                 </div>
+                )}
               </dl>
+              {project.url ? (
               <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-rouge mt-6 hidden w-full lg:inline-flex">
                 {visitLabel} <span aria-hidden="true" className="btn-arrow">↗</span>
                 <span className="sr-only">({tCommon("newTab")})</span>
               </a>
+              ) : (
+                <p className="mt-6 hidden rounded-[14px] border-2 border-encre px-5 py-3 text-center font-semibold text-encre lg:block">{t("soon")}</p>
+              )}
             </div>
           </aside>
 

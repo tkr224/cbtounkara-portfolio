@@ -11,9 +11,9 @@ import { Film } from "./Film";
 import { Vie } from "./Vie";
 
 /** Dessin de la grille : deux tailles qui alternent, jamais trois cartes pareilles. */
-const LARGES = new Set(["trouvetout224", "carnet-plus", "doigtee"]);
+const LARGES = new Set(["trouvetout224", "carnet-plus", "doigtee", "dropbrief"]);
 
-type Mots = { sold: string; booked: string; noted: string };
+type Mots = { sold: string; booked: string; noted: string; received: string };
 
 /** Le visuel d'une carte, et le petit moment qu'elle joue (classe `joue`, posée par <Vie>). */
 function Visuel({ slug, mots }: { slug: string; mots: Mots }) {
@@ -84,6 +84,14 @@ function Visuel({ slug, mots }: { slug: string; mots: Mots }) {
           <p className="ecrit encre-coule !text-[clamp(1.75rem,4vw,3.25rem)] text-[#1f3fae]">{mots.noted}</p>
         </div>
       )}
+      {slug === "dropbrief" && (
+        <p className="papier absolute bottom-[9%] right-[5%] flex items-center gap-3 rounded-[16px] border-4 border-encre bg-[#2B47E0] px-5 py-3 text-[clamp(1.25rem,2.6vw,2.25rem)] font-bold leading-none text-papier">
+          <svg viewBox="0 0 24 24" className="h-[0.95em] w-[0.95em]" aria-hidden="true">
+            <path d="M3 13l6 6L21 5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {mots.received}
+        </p>
+      )}
       {slug === "doigtee" && (
         <div className="absolute inset-x-0 bottom-[8%] flex justify-center gap-[1%]">
           {[..."DOIGTEE"].map((c, i) => (
@@ -101,7 +109,7 @@ function Visuel({ slug, mots }: { slug: string; mots: Mots }) {
 export async function Accueil({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "home" });
   const v = await getTranslations({ locale, namespace: "voyage" });
-  const mots: Mots = { sold: v("tt.sold"), booked: v("pd.booked"), noted: t("noted") };
+  const mots: Mots = { sold: v("tt.sold"), booked: v("pd.booked"), noted: t("noted"), received: t("received") };
 
   return (
     <div id="accueil" tabIndex={-1} data-nav="light" className="bg-papier text-encre outline-none">
@@ -149,9 +157,9 @@ export async function Accueil({ locale }: { locale: Locale }) {
               </Link>
             </li>
           ))}
-          <li className="rv md:col-span-12">
+          <li className="rv md:col-span-5">
             <Bientot>
-              <p className="text-[clamp(3.25rem,9vw,8rem)] font-bold leading-none tracking-[-0.03em]">{t("soon")}</p>
+              <p className="text-[clamp(3.25rem,6.4vw,6rem)] font-bold leading-none tracking-[-0.03em]">{t("soon")}</p>
               <p className="mt-3 max-w-[34ch] text-[clamp(1.0625rem,1.6vw,1.375rem)] text-papier/85 md:mt-4">
                 {t("soonText")} {t("soonHint")}
               </p>

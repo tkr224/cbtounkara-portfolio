@@ -24,7 +24,8 @@ export type Film = { src: string; small: string };
 export type Project = {
   slug: string;
   name: string;
-  url: string;
+  /** `null` : pas encore ouvert au public, la fiche affiche « Bientôt ouvert ». */
+  url: string | null;
   /** Projet du studio, site client, ou démo (pas un client réel). */
   kind: ProjectKind;
   /** Domaine d'activité. */
@@ -43,7 +44,7 @@ export type Project = {
   /** Films de navigation (muets, en boucle). Le premier plan est l'image de `cover`. */
   film?: Film;
   /** Version mobile (4:5) pour les cadres verticaux, si elle existe. */
-  portrait?: Film & { cover: string };
+  portrait?: Partial<Film> & { cover: string };
   /** Captures supplémentaires de la page de détail. `null` : emplacement neutre. */
   gallery: (string | null)[];
 };
@@ -227,6 +228,36 @@ export const PROJECTS: Project[] = [
     ],
     stack: ["JavaScript", "HTML", "CSS", "Supabase", "Vercel"],
     ...media("doigtee"),
+  },
+  {
+    slug: "dropbrief",
+    name: "Dropbrief",
+    url: null,
+    kind: "project",
+    domain: { fr: "Collecte de fichiers clients", en: "Client file collection" },
+    summary: {
+      fr: "Recevoir tous les fichiers d'un client avec un seul lien, bien rangés, sans courir après.",
+      en: "Get every file from a client with a single link, neatly sorted, without chasing anyone.",
+    },
+    description: {
+      fr: "Vous écrivez la liste de ce qu'il vous faut et vous envoyez le lien. Votre client dépose tout dessus, sans créer de compte. Vous voyez ce qui est arrivé et ce qui manque.",
+      en: "You write the list of what you need and send the link. Your client drops everything there, without an account. You see what has arrived and what is missing.",
+    },
+    slogan: { fr: "Les fichiers de vos clients, en un seul lien.", en: "Your clients' files, in a single link." },
+    role: ROLE_DESIGN_DEV,
+    features: [
+      { fr: "Un seul lien par demande", en: "A single link per request" },
+      { fr: "Listes prêtes : site web, graphisme, vidéo, comptabilité, immobilier", en: "Ready-made lists: website, design, video, accounting, real estate" },
+      { fr: "Fichiers et textes, sans compte pour le client", en: "Files and texts, no account for the client" },
+      { fr: "Valider un élément ou demander une autre version", en: "Approve an item or ask for another version" },
+      { fr: "Message de rappel prêt à envoyer", en: "Reminder message ready to send" },
+      { fr: "Tout télécharger d'un coup", en: "Download everything at once" },
+      { fr: "En français et en anglais", en: "In French and English" },
+    ],
+    stack: ["JavaScript", "HTML", "CSS", "Supabase", "Vercel"],
+    cover: "/projects/2026/dropbrief.webp",
+    portrait: { cover: "/projects/2026/dropbrief-mobile.webp" },
+    gallery: ["/projects/2026/dropbrief-1.webp", "/projects/2026/dropbrief-mobile.webp"],
   },
 
   // Site fait pour un client

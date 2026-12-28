@@ -120,7 +120,7 @@ export function Bientot({ children }: { children: React.ReactNode }) {
   }, [reduced]);
 
   return (
-    <div ref={ref} className="relative h-[440px] cursor-crosshair select-none overflow-hidden rounded-[26px] bg-encre text-papier [touch-action:pan-y] md:h-[clamp(440px,42vw,600px)]">
+    <div ref={ref} className="relative h-[440px] cursor-crosshair select-none overflow-hidden rounded-[26px] bg-encre text-papier [touch-action:pan-y] md:h-full">
       <div ref={lampe} aria-hidden="true" className="absolute inset-0 bg-rouge" style={{ clipPath: "circle(20px at 78% 42%)" }}>
         <svg viewBox="0 0 1240 600" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
           {FORMES[forme]}

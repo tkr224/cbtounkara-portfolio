@@ -8,7 +8,7 @@ import { useReducedMotion } from "@/lib/motion";
 type Props = {
   /** Première image du film : affichée tout de suite, et seule en mode réduit. */
   cover: string;
-  film?: Film;
+  film?: Partial<Film>;
   alt?: string;
   sizes: string;
   priority?: boolean;
@@ -26,6 +26,7 @@ type Connection = { saveData?: boolean; effectiveType?: string };
  * lent : l'image reste seule.
  */
 export function LiveShot({ cover, film, alt = "", sizes, priority, position = "object-left-top", active }: Props) {
+  const { src, small } = film ?? {};
   const ref = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
   const [allowed, setAllowed] = useState(false);
@@ -39,11 +40,11 @@ export function LiveShot({ cover, film, alt = "", sizes, priority, position = "o
 
   useEffect(() => {
     const video = ref.current;
-    if (!video || !film || !allowed) return;
+    if (!video || !src || !small || !allowed) return;
     const load = () => {
       if (video.src) return;
       const wide = video.clientWidth * Math.min(window.devicePixelRatio, 2) > 1000 && window.innerWidth >= 768;
-      video.src = wide ? film.src : film.small;
+      video.src = wide ? src : small;
     };
     const play = () => {
       load();
@@ -62,12 +63,12 @@ export function LiveShot({ cover, film, alt = "", sizes, priority, position = "o
       near.disconnect();
       seen.disconnect();
     };
-  }, [film, allowed, active]);
+  }, [src, small, allowed, active]);
 
   return (
     <>
       <Image src={cover} alt={alt} fill sizes={sizes} priority={priority} className={`object-cover ${position}`} />
-      {film && allowed && (
+      {src && allowed && (
         <video
           ref={ref}
           muted
