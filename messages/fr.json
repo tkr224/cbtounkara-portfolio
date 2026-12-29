@@ -197,7 +197,7 @@
   },
   "voyage": {
     "label": "Découvrir les projets du studio",
-    "scroll": "Fais défiler",
+    "scroll": "Faites défiler",
     "skip": "Passer",
     "enter": "Entrer",
     "open": "Découvrir",
@@ -228,6 +228,25 @@
     "pd": {
       "near": "Juste à côté",
       "booked": "C’est réservé"
+    },
+    "start": "Démarrer un projet",
+    "mots": {
+      "0": "Vous avez une idée ?",
+      "1": "J’en fais un site où l’on vend.",
+      "2": "Où l’on paie.",
+      "3": "Où l’on apprend.",
+      "4": "Qui marche même sans internet.",
+      "5": "Où l’on réserve.",
+      "6": "Où l’on progresse.",
+      "7": "Et vous, je vous crée quoi ?"
+    },
+    "fil": {
+      "1": "Un site où l’on vend,",
+      "2": "où l’on paie,",
+      "3": "où l’on apprend,",
+      "4": "qui marche même sans internet,",
+      "5": "où l’on réserve,",
+      "6": "où l’on progresse."
     }
   },
   "home": {

@@ -354,6 +354,15 @@ html[data-voyage="on"]:not([data-motion="reduced"]) .entete {
   color: rgb(var(--encre));
 }
 
+/* Le bouton « Passer » reste lisible quand un décor passe derrière. */
+.voyage-haut button:not(:hover) {
+  background: rgb(var(--papier));
+}
+
+.voyage[data-noir="1"] .voyage-haut button:not(:hover) {
+  background: rgb(var(--encre));
+}
+
 .voyage[data-noir="1"] .voyage-haut {
   color: rgb(var(--papier));
 }
@@ -688,4 +697,105 @@ html[data-motion="reduced"] .carte-img {
 
 html[data-motion="reduced"] .trois-oeil::before {
   animation: none;
+}
+
+/* Voyage : les phrases que le point sort, puis avale. */
+.phrase {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding-inline: 1.25rem;
+  text-align: center;
+  font-size: clamp(2.5rem, min(16.2vw, 11.5svh), 7rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  pointer-events: none;
+}
+
+.phrase > p[aria-hidden] {
+  max-width: 11ch;
+  text-wrap: balance;
+}
+
+.mot {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lettre {
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+}
+
+.phrase[style*="visible"] .lettre {
+  will-change: transform;
+}
+
+.final {
+  display: inline-block;
+  width: 0.26em;
+  height: 0;
+}
+
+/* Le « ? » perd son rond : le point rouge le remplace. */
+.sans-rond {
+  display: inline-block;
+  clip-path: inset(-10% -10% 33% -10%);
+}
+
+.dessous {
+  position: absolute;
+  left: 0.2em;
+  bottom: 0.125em;
+  width: 0.1em;
+  height: 0;
+}
+
+.fil {
+  position: absolute;
+  inset-inline: 1.25rem;
+  bottom: calc(100lvh - 100svh + 1rem + env(safe-area-inset-bottom));
+  z-index: 12;
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.fil span {
+  display: inline-block;
+}
+
+@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
+  .phrase {
+    font-size: clamp(2.75rem, min(9.6vw, 19svh), 10rem);
+  }
+
+  .phrase > p[aria-hidden] {
+    max-width: 13ch;
+  }
+
+  .fil {
+    inset-inline: max(5vw, 2.5rem) auto;
+    bottom: 2rem;
+    width: min(31vw, 460px);
+    max-width: none;
+    font-size: 1.0625rem;
+  }
+}
+
+/* Trop bas pour la phrase en petit : le projet passe d'abord. */
+@media (max-height: 560px) {
+  .fil {
+    display: none;
+  }
+
+  .texte-projet {
+    margin-top: 1.75rem;
+  }
 }

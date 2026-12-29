@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 /** Couleur pilotée par une variable CSS (app/globals.css), compatible avec
  *  les modificateurs d'opacité de Tailwind (`bg-encre/80`). */
@@ -30,6 +31,9 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Voyage : écran large, ou téléphone couché. Même condition que COTE dans Voyage.tsx.
+    plugin(({ addVariant }) => addVariant("cote", "@media (min-width: 900px), (min-width: 600px) and (orientation: landscape)")),
+  ],
 };
 export default config;

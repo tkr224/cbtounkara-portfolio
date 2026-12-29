@@ -228,6 +228,25 @@
     "pd": {
       "near": "Right next door",
       "booked": "It’s booked"
+    },
+    "start": "Start a project",
+    "mots": {
+      "0": "Got an idea?",
+      "1": "I turn it into a site that sells.",
+      "2": "That takes payments.",
+      "3": "That teaches.",
+      "4": "That works even offline.",
+      "5": "That takes bookings.",
+      "6": "That builds skills.",
+      "7": "So, what can I build for you?"
+    },
+    "fil": {
+      "1": "A site that sells,",
+      "2": "takes payments,",
+      "3": "teaches,",
+      "4": "works even offline,",
+      "5": "takes bookings,",
+      "6": "builds skills."
     }
   },
   "home": {

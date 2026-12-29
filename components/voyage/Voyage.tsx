@@ -1,16 +1,36 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/layout/Logo";
 import { CB, NOM } from "@/lib/marque";
 import { hasFinePointer, useReducedMotion } from "@/lib/motion";
 import { arrivee } from "./arrivee";
+import { dessinePhrase, mesurePhrase, type Phrase } from "./mots";
 import { cl, DESSIN, DEVANT, ICONES, io, LETTRES, mix, ou, p, SCENES, VOLS, type Pieces } from "./scenes";
 
-/** Longueur de chaque étape, en hauteurs d'écran : ouverture, six projets, fin. */
-const LONGUEURS = [0.9, 2, 2, 2, 2, 2, 2, 2];
+/**
+ * Les étapes : ouverture, phrases et projets en alternance, fin.
+ * `n` : numéro du panneau (0 ouverture, 1 à 6 projets, 7 fin) ou de la phrase.
+ * `l` : longueur, en hauteurs d'écran.
+ */
+type Etape = { genre: "panneau" | "phrase"; n: number; l: number };
+const ETAPES: Etape[] = [
+  { genre: "panneau", n: 0, l: 0.8 },
+  { genre: "phrase", n: 0, l: 1.15 },
+  ...[1, 2, 3, 4, 5, 6].flatMap<Etape>((n) => [
+    { genre: "phrase", n, l: 1.15 },
+    { genre: "panneau", n, l: 1.8 },
+  ]),
+  { genre: "phrase", n: 7, l: 1.3 },
+  { genre: "panneau", n: 7, l: 2 },
+];
+const PHRASES = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+const FIL = [1, 2, 3, 4, 5, 6] as const;
+/** Même condition que la variante `cote:` (tailwind.config.ts) : texte à gauche, décor à droite. */
+const COTE = "(min-width: 900px), (min-width: 600px) and (orientation: landscape)";
+const LONGUEURS = ETAPES.map((e) => e.l);
 const DEBUTS = LONGUEURS.map((_, i) => LONGUEURS.slice(0, i).reduce((a, b) => a + b, 0));
 const TOTAL = LONGUEURS.reduce((a, b) => a + b, 0);
 
@@ -50,6 +70,11 @@ export function Voyage() {
 
     const $ = <T extends Element>(s: string, e: ParentNode = root) => [...e.querySelectorAll<T>(s)];
     const panneaux = $<HTMLElement>("[data-panneau]");
+    const ecran = root.firstElementChild as HTMLElement;
+    const blocs = $<HTMLElement>("[data-phrase]");
+    const fil = $<HTMLElement>("[data-fil]")[0];
+    const bouts = $<HTMLElement>("[data-bout]");
+    const defile = $<HTMLElement>("[data-defile]")[0];
     const pieces: Pieces[] = panneaux.map((n) => {
       const q: Pieces = {};
       $<HTMLElement>("[data-k]", n).forEach((e) => (q[e.dataset.k!] ??= []).push(e));
@@ -74,15 +99,21 @@ export function Voyage() {
     let petit = false;
     let boite = { x: 0, y: 0, k: 1 };
     let morceaux: Morceau[][] = [];
+    let phrases: Phrase[] = [];
     // La souris décale un peu les couches : c'est ce qui donne la profondeur.
     const souris = { x: 0, y: 0, bx: 0, by: 0 };
 
     const mesure = () => {
       W = root.clientWidth;
-      H = window.innerHeight;
-      petit = W < 900;
-      const k = petit ? Math.min((W - 20) / 790, (H * 0.5) / 600) : Math.min((W * 0.55) / 800, (H * 0.74) / 600);
-      boite = petit ? { x: (W - 800 * k) / 2, y: H * 0.44, k } : { x: W * 0.69 - 400 * k, y: H * 0.53 - 300 * k, k };
+      // La hauteur du cadre, pas celle de la fenêtre : elle ne bouge pas quand la barre du téléphone se cache.
+      H = ecran.clientHeight;
+      petit = !window.matchMedia(COTE).matches;
+      const o = ecran.getBoundingClientRect();
+      // Téléphone debout : le décor commence sous le texte le plus long, jamais dessus.
+      const bas = petit ? Math.max(...$<HTMLElement>("[data-texte]").map((e) => e.offsetTop + e.offsetHeight)) + 22 : 0;
+      const haut = Math.max(H * 0.44, bas);
+      const k = petit ? Math.min((W - 20) / 790, (H * 0.5) / 600, (H - haut - 24) / 600) : Math.min((W * 0.55) / 800, (H * 0.74) / 600);
+      boite = petit ? { x: (W - 800 * k) / 2, y: haut, k } : { x: W * 0.69 - 400 * k, y: H * 0.53 - 300 * k, k };
       root.style.setProperty("--boite", `translate(${boite.x}px,${boite.y}px) scale(${k})`);
       // Centre de chaque morceau au repos, pour la spirale.
       morceaux = panneaux.map((n) =>
@@ -91,9 +122,10 @@ export function Voyage() {
           e.style.transform = "none";
           const r = e.getBoundingClientRect();
           e.style.transform = avant;
-          return { e, x: r.left + r.width / 2, y: r.top + r.height / 2, k: e.closest("[data-boite]") ? k : 1, z: Number(e.dataset.z ?? 0) };
+          return { e, x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2, k: e.closest("[data-boite]") ? k : 1, z: Number(e.dataset.z ?? 0) };
         }),
       );
+      phrases = blocs.map((b) => mesurePhrase(b, W, H, o));
     };
 
     /** Spirale : chaque morceau tourne autour du point en rétrécissant, les plus proches d'abord. */
@@ -117,8 +149,11 @@ export function Voyage() {
       }
     };
 
+    // Tant que le point a de l'élan, on redessine : il finit toujours bien rond.
+    let elan = false;
     const place = (x: number, y: number, r: number, vx = 0, vy = 0) => {
       const v = Math.min(0.35, Math.hypot(vx, vy) / 60);
+      elan = v > 0.01;
       point.style.transform = `translate3d(${x}px,${y}px,0) rotate(${Math.atan2(vy, vx)}rad) scale(${(r / 50) * (1 + v)},${(r / 50) * (1 - v * 0.5)})`;
     };
 
@@ -172,13 +207,41 @@ export function Voyage() {
     };
 
     let derniere: [number, number] = [0, 0];
+    /** Le point parle : il prend la couleur de la marque et sort les mots. */
+    const dit = (n: number, v: number, r: number) => {
+      const [X, Y, R] = dessinePhrase(phrases[n], n, v, W, H, r);
+      point.style.opacity = "1";
+      point.style.background = "rgb(var(--rouge))";
+      place(X, Y, R, X - derniere[0], Y - derniere[1]);
+      derniere = [X, Y];
+    };
     const dessine = (x: number) => {
-      let i = DEBUTS.length - 1;
-      while (i > 0 && x < DEBUTS[i]) i--;
-      const u = cl((x - DEBUTS[i]) / LONGUEURS[i]);
-      const noir = i >= 1 && i <= 6 && PROJETS[i - 1].noir;
+      let etape = DEBUTS.length - 1;
+      while (etape > 0 && x < DEBUTS[etape]) etape--;
+      const v = cl((x - DEBUTS[etape]) / LONGUEURS[etape]);
       const r = petit ? 20 : 32;
-      const ouvre = i ? p(u, 0, i === 7 ? 0.09 : 0.12) : 1;
+      const { genre, n: num } = ETAPES[etape];
+      const parle = genre === "phrase";
+      // Une phrase se dit dans le décor vide du projet d'avant.
+      const i = parle ? Math.max(0, num - 1) : num;
+      const u = parle ? 1 : v;
+      const noir = i >= 1 && i <= 6 && PROJETS[i - 1].noir;
+      const ouvre = i && !parle ? p(u, 0, i === 7 ? 0.09 : 0.12) : 1;
+
+      blocs.forEach((b, k) => {
+        const la = parle && k === num;
+        b.style.visibility = la ? "visible" : "hidden";
+        b.style.color = noir ? "#fff" : "#080808";
+      });
+      // La phrase s'écrit en petit en bas, un bout de plus à chaque projet.
+      const dernier = i >= 1 && i <= 6 ? i : 0;
+      fil.style.opacity = String(dernier ? (parle ? (petit ? p(v, 0, 0.12) : 1) : petit ? 0 : p(u, 0.12, 0.2)) * (num === 7 && parle ? 1 - p(v, 0.8, 0.95) : 1) : 0);
+      fil.style.color = noir ? "#fff" : "#080808";
+      bouts.forEach((e, k) => {
+        const q = k + 1 < dernier ? 1 : k + 1 === dernier ? ou(petit ? p(v, 0.02, 0.2) : p(u, 0.14, 0.3)) : 0;
+        e.style.opacity = String(q * (k + 1 === dernier || num === 7 ? 1 : 0.55));
+        e.style.transform = `translate3d(0,${(1 - q) * 18}px,0)`;
+      });
 
       panneaux.forEach((n, k) => {
         const visible = k === i || (k === i - 1 && ouvre < 1);
@@ -199,7 +262,10 @@ export function Voyage() {
           const d = mix((k - 1) * e, k ? W * 0.5 + 200 + k * e : 0, g);
           n.style.transform = `translate3d(${W / 2 + d}px,${H / 2}px,0) scale(${(k ? R : mix(R, r, g)) / 50})`;
         });
+        defile.style.opacity = String(1 - p(u, 0.25, 0.6));
+        trois[0].style.visibility = parle ? "hidden" : "inherit";
         point.style.opacity = "0";
+        if (parle) dit(num, v, r);
         return;
       }
       if (i === 7) {
@@ -210,6 +276,12 @@ export function Voyage() {
 
       const s = p(u, 0.1, 0.8);
       const a = p(u, 0.82, 0.98);
+      if (parle) {
+        // Le projet est déjà avalé : il ne reste que le point et ses mots.
+        aspire(i, 1, 1);
+        dit(num, v, r);
+        return;
+      }
       const [bx, by] = SCENES[i - 1](s, pieces[i]);
       let X = boite.x + bx * boite.k;
       let Y = boite.y + by * boite.k;
@@ -246,8 +318,9 @@ export function Voyage() {
       souris.x += (souris.bx - souris.x) * 0.08;
       souris.y += (souris.by - souris.y) * 0.08;
       const bouge = Math.abs(souris.bx - souris.x) + Math.abs(souris.by - souris.y) > 0.004;
+      elan = false;
       dessine(vu);
-      if (vu !== but || bouge) cadre = requestAnimationFrame(boucle);
+      if (vu !== but || bouge || elan) cadre = requestAnimationFrame(boucle);
     };
     const suit = () => {
       const dedans = window.scrollY < root.offsetTop + root.offsetHeight - H * 0.35;
@@ -261,7 +334,14 @@ export function Voyage() {
       souris.by = (e.clientY / H) * 2 - 1;
       if (!cadre) cadre = requestAnimationFrame(boucle);
     };
+    let [avantW, avantH] = [0, 0];
+    const redim = () => {
+      // La barre d'adresse du téléphone change la fenêtre, pas le cadre : rien à refaire.
+      if (root.clientWidth === avantW && ecran.clientHeight === avantH) return;
+      refait();
+    };
     const refait = () => {
+      [avantW, avantH] = [root.clientWidth, ecran.clientHeight];
       mesure();
       vu = -1;
       suit();
@@ -272,14 +352,14 @@ export function Voyage() {
     root.dataset.pret = "1";
     suit();
     window.addEventListener("scroll", suit, { passive: true });
-    window.addEventListener("resize", refait);
+    window.addEventListener("resize", redim);
     if (hasFinePointer()) window.addEventListener("pointermove", regarde, { passive: true });
     document.fonts?.ready.then(refait);
     window.addEventListener("load", refait);
     return () => {
       cancelAnimationFrame(cadre);
       window.removeEventListener("scroll", suit);
-      window.removeEventListener("resize", refait);
+      window.removeEventListener("resize", redim);
       window.removeEventListener("pointermove", regarde);
       window.removeEventListener("load", refait);
       delete html.dataset.voyage;
@@ -298,7 +378,7 @@ export function Voyage() {
               <i className="saut block h-full w-full rounded-full bg-encre" style={{ "--i": i } as React.CSSProperties} />
             </span>
           ))}
-          <p className="absolute inset-x-0 bottom-[max(2.5rem,12svh)] flex flex-col items-center gap-3 text-[18px] font-medium">
+          <p data-defile className="absolute inset-x-0 bottom-[calc(100lvh-100svh+max(2rem,9svh))] flex flex-col items-center gap-3 text-[18px] font-medium">
             {t("scroll")}
             <svg width="18" height="26" viewBox="0 0 18 26" aria-hidden="true" className="text-rouge">
               <path d="M9 2v21M2 16l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
@@ -309,20 +389,20 @@ export function Voyage() {
         {/* Un panneau par projet. */}
         {PROJETS.map(({ slug, noir }) => (
           <div key={slug} data-panneau className={`invisible absolute inset-0 ${noir ? "theme-dark bg-encre text-papier" : "bg-papier text-encre"}`}>
-            <div className="absolute inset-x-5 top-[13svh] z-10 min-[900px]:inset-x-auto min-[900px]:left-[max(5vw,2.5rem)] min-[900px]:top-1/2 min-[900px]:w-[31vw] min-[900px]:max-w-[460px] min-[900px]:-translate-y-1/2">
+            <div data-texte className="texte-projet absolute inset-x-5 top-[13svh] z-10 cote:inset-x-auto cote:left-[max(5vw,2.5rem)] cote:top-1/2 cote:w-[31vw] cote:max-w-[460px] cote:-translate-y-1/2">
               <h2 data-m>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <span data-k="texte" className={noir ? "inline-block rounded-2xl bg-papier px-5 py-3" : "inline-block"}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/logos/${slug}.svg`} alt={NOMS[slug]} className="h-9 w-auto max-w-full min-[900px]:h-[clamp(2.25rem,4.1vw,3.6rem)]" />
+                  <img src={`/logos/${slug}.svg`} alt={NOMS[slug]} className="h-9 w-auto max-w-full cote:h-[clamp(2.25rem,4.1vw,3.6rem)]" />
                 </span>
               </h2>
-              <p data-m className="mt-4 min-[900px]:mt-8">
+              <p data-m className="mt-4 cote:mt-8">
                 <span data-k="texte" className="block max-w-[20ch] text-balance text-[clamp(1.35rem,2.3vw,2.1rem)] font-medium leading-tight">
                   {phrase(slug)}
                 </span>
               </p>
-              <p data-m className="mt-4 min-[900px]:mt-8">
+              <p data-m className="mt-4 cote:mt-8">
                 <span data-k="texte" className="inline-block">
                   <Link href={`/realisations/${slug}`} className="btn-rouge">
                     {t("open")}
@@ -358,29 +438,72 @@ export function Voyage() {
             </g>
             <circle data-stylo r="0" fill="#080808" />
           </svg>
-          <div data-entrer className="invisible absolute inset-x-0 top-[70%] flex justify-center min-[900px]:top-[73%]">
+          <div data-entrer className="invisible absolute inset-x-5 top-[66%] flex flex-col items-center justify-center gap-3 cote:top-[73%] cote:flex-row">
             <button type="button" onClick={() => arrivee(true)} className="btn-rouge min-h-[56px] px-10 text-[19px]">
               {t("enter")}
             </button>
+            <Link href="/contact" className="btn-line min-h-[56px] bg-papier px-8 text-[19px]">
+              {t("start")}
+            </Link>
           </div>
         </div>
+
+        {/* Les phrases : le point les sort, puis les avale. */}
+        {PHRASES.map((n) => (
+          <div key={n} data-phrase className="phrase invisible">
+            <p className="sr-only">{t(`mots.${n}`)}</p>
+            <p aria-hidden="true">
+              <Mots texte={t(`mots.${n}`)} />
+            </p>
+          </div>
+        ))}
+        <p data-fil aria-hidden="true" className="fil opacity-0">
+          {FIL.map((n) => (
+            <Fragment key={n}>
+              <span data-bout>{t(`fil.${n}`)}</span>{" "}
+            </Fragment>
+          ))}
+        </p>
 
         <i data-point aria-hidden="true" className="pointer-events-none absolute -left-[50px] -top-[50px] z-20 block h-[100px] w-[100px] rounded-full opacity-0 transition-[background-color] duration-200" />
 
         {/* Logo, bouton Passer et repère de progression. */}
-        <div className="voyage-haut absolute inset-x-5 top-5 z-30 flex items-center justify-between min-[900px]:inset-x-[max(5vw,2.5rem)] min-[900px]:top-8">
-          <Logo seul className="h-9 w-auto min-[900px]:h-11" />
+        <div className="voyage-haut absolute inset-x-5 top-5 z-30 flex items-center justify-between cote:inset-x-[max(5vw,2.5rem)] cote:top-8">
+          <Logo seul className="h-9 w-auto cote:h-11" />
           <button type="button" onClick={() => arrivee(false)} className="min-h-[44px] rounded-[12px] border-2 border-current px-5 text-[17px] font-semibold transition-colors hover:border-rouge hover:bg-rouge hover:text-papier">
             {t("skip")}
           </button>
         </div>
-        <div data-barre aria-hidden="true" className="absolute right-2 top-[27%] z-30 min-[900px]:top-1/2 flex -translate-y-1/2 flex-col gap-2 transition-opacity duration-300 min-[900px]:right-5 min-[900px]:gap-3">
+        <div data-barre aria-hidden="true" className="absolute right-2 top-[27%] z-30 cote:top-1/2 flex -translate-y-1/2 flex-col gap-2 transition-opacity duration-300 cote:right-5 cote:gap-3">
           {PROJETS.map(({ slug }) => (
             <span key={slug} data-repere className="repere" />
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+/** Une phrase découpée en mots et en lettres. Le point final (ou celui du « ? ») n'est pas écrit : c'est le point rouge. */
+function Mots({ texte }: { texte: string }) {
+  const question = texte.endsWith("?");
+  const mots = (question ? texte : texte.replace(/\.$/, "")).split(" ");
+  return (
+    <>
+      {mots.map((mot, w) => (
+        <span key={w}>
+          <span data-mot className="mot">
+            {[...mot].map((c, j) => (
+              <span key={j} data-l className="lettre">
+                {c === "?" ? <span className="sans-rond">?</span> : c}
+                {c === "?" && <i data-fin className="dessous" />}
+              </span>
+            ))}
+            {!question && w === mots.length - 1 && <i data-fin className="final" />}
+          </span>{" "}
+        </span>
+      ))}
+    </>
   );
 }
 
