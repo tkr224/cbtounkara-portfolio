@@ -302,6 +302,34 @@
         "city": "City",
         "like": "A site I like",
         "budget": "My budget"
+      },
+      "ex": {
+        "see": "What it looks like",
+        "more": "See this project",
+        "drawing": "Drawn example",
+        "close": "Close the example",
+        "preview": "Your site takes shape",
+        "previewHint": "Tick, and it draws itself.",
+        "yourSite": "Your site",
+        "book": "Book",
+        "buy": "Buy",
+        "send": "Send",
+        "about": {
+          "showcase": "You present what you do, your services and how to reach you.",
+          "shop": "Your products, a cart and an order in a few clicks.",
+          "landing": "One single page, for an offer or a launch.",
+          "portfolio": "Your best work shown big, and a way to write to you.",
+          "food": "The menu, photos, opening hours and bookings.",
+          "booking": "Customers pick a service, a day and a time.",
+          "event": "The programme, the details and tickets with a QR code.",
+          "blog": "Well-sorted articles, easy to read and to publish.",
+          "charity": "What you do, your events and a button to support you.",
+          "app": "A tool with accounts that runs in the browser.",
+          "platform": "Several kinds of accounts dealing with each other.",
+          "redesign": "We keep your content and redo everything else.",
+          "unknown": "No problem. Describe your idea and I’ll suggest the right form."
+        },
+        "contact": "Contact me"
       }
     }
   },

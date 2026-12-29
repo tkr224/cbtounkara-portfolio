@@ -302,6 +302,34 @@
         "city": "Ville",
         "like": "Un site que j’aime",
         "budget": "Mon budget"
+      },
+      "ex": {
+        "see": "À quoi ça ressemble",
+        "more": "Voir ce projet",
+        "drawing": "Exemple dessiné",
+        "close": "Fermer l’exemple",
+        "preview": "Votre site prend forme",
+        "previewHint": "Cochez, il se dessine.",
+        "yourSite": "Votre site",
+        "book": "Réserver",
+        "buy": "Acheter",
+        "send": "Envoyer",
+        "about": {
+          "showcase": "Vous présentez votre activité, vos services et vos coordonnées.",
+          "shop": "Vos produits, un panier et une commande en quelques clics.",
+          "landing": "Une seule page, pour une offre ou un lancement.",
+          "portfolio": "Vos plus beaux travaux en grand, et un moyen de vous écrire.",
+          "food": "La carte, les photos, les horaires et la réservation.",
+          "booking": "Vos clients choisissent un service, un jour et une heure.",
+          "event": "Le programme, les infos et les billets avec QR code.",
+          "blog": "Des articles bien rangés, faciles à lire et à publier.",
+          "charity": "Vos actions, vos événements et un bouton pour vous aider.",
+          "app": "Un outil avec des comptes, qui s’utilise dans le navigateur.",
+          "platform": "Plusieurs types de comptes qui échangent entre eux.",
+          "redesign": "On garde votre contenu, on refait tout le reste.",
+          "unknown": "Pas grave. Décrivez votre idée, je vous propose la bonne forme."
+        },
+        "contact": "Me contacter"
       }
     }
   },

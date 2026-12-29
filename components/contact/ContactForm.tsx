@@ -3,7 +3,9 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { EMAIL, WHATSAPP_LINK } from "@/lib/site";
-import { DEJA, DELAIS, EN_PLUS, GROUPES, MOUVEMENTS, PAGES, STYLES, TYPES } from "./choix";
+import { Apercu, type Besoin, type Reponses } from "./Apercu";
+import { DEJA, DELAIS, EN_PLUS, GROUPES, MOUVEMENTS, PAGES, STYLES } from "./choix";
+import { ChoixTypes } from "./Exemples";
 
 /** Le formulaire est blanc dans une page noire : on fixe la bordure. */
 const LIGNE = "btn-line !border-encre/30 hover:!bg-encre hover:!text-papier";
@@ -23,11 +25,26 @@ export function ContactForm() {
   const t = useTranslations("contact.form");
   const [etape, setEtape] = useState(0);
   const [manque, setManque] = useState(false);
+  const [vu, setVu] = useState<Reponses>({ besoins: [], style: "", mouvement: "", pages: "" });
   const [pret, setPret] = useState<Pret | null>(null);
   const haut = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   // Les clés viennent de choix.ts : toutes existent dans messages/*.json.
   const dit = (cle: string) => t(cle as Parameters<typeof t>[0]);
+
+  /** Le mini-site suit les réponses. Pour le style, c'est le dernier coché qui compte. */
+  const suis = (event: React.FormEvent<HTMLFormElement>) => {
+    const e = event.target as HTMLInputElement;
+    if (!["needs", "styles", "motions", "pageCounts"].includes(e.name)) return;
+    const data = new FormData(event.currentTarget);
+    const styles = data.getAll("styles").map(String);
+    setVu((v) => ({
+      besoins: data.getAll("needs") as Besoin[],
+      style: e.name === "styles" && e.checked ? e.value : styles.includes(v.style) ? v.style : (styles[styles.length - 1] ?? ""),
+      mouvement: String(data.get("motions") ?? ""),
+      pages: String(data.get("pageCounts") ?? ""),
+    }));
+  };
 
   const remonte = () =>
     requestAnimationFrame(() => {
@@ -95,7 +112,7 @@ export function ContactForm() {
     <div className="flex flex-wrap gap-2.5">
       {valeurs.map((v) => (
         <label key={v} className="choix">
-          <input type={unique ? "radio" : "checkbox"} name={nom} value={v} onChange={nom === "types" ? () => setManque(false) : undefined} />
+          <input type={unique ? "radio" : "checkbox"} name={nom} value={v} />
           <span>{dit(`${nom}.${v}`)}</span>
         </label>
       ))}
@@ -139,7 +156,7 @@ export function ContactForm() {
         </div>
       )}
 
-      <form ref={form} onSubmit={onSubmit} hidden={!!pret} noValidate={etape < ETAPES - 1}>
+      <form ref={form} onSubmit={onSubmit} onChange={suis} hidden={!!pret} noValidate={etape < ETAPES - 1}>
         {/* Les points avancent avec le visiteur. */}
         <div className="mb-8 flex items-center gap-4" role="group" aria-label={t("progress", { n: etape + 1, total: ETAPES })}>
           <span aria-hidden="true" className="flex items-center gap-2">
@@ -156,7 +173,7 @@ export function ContactForm() {
           0,
           <fieldset aria-describedby={manque ? "manque" : undefined}>
             {question("type", true)}
-            {choix("types", TYPES)}
+            <ChoixTypes onChoix={() => setManque(false)} />
             {manque && (
               <p id="manque" role="alert" className="mt-4 text-[16px] font-semibold text-rouge">
                 {t("typeError")}
@@ -164,6 +181,8 @@ export function ContactForm() {
             )}
           </fieldset>,
         )}
+
+        {(etape === 1 || etape === 2) && <Apercu {...vu} />}
 
         {page(
           1,
