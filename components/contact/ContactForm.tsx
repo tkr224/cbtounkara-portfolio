@@ -3,75 +3,133 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { EMAIL, WHATSAPP_LINK } from "@/lib/site";
-
-const TYPES = ["showcase", "shop", "app", "redesign", "unknown"] as const;
-const BESOINS = ["photos", "reviews", "quote", "booking", "payment", "contact", "languages", "logo"] as const;
-const DELAIS = ["asap", "month", "relaxed"] as const;
+import { DEJA, DELAIS, EN_PLUS, GROUPES, MOUVEMENTS, PAGES, STYLES, TYPES } from "./choix";
 
 /** Le formulaire est blanc dans une page noire : on fixe la bordure. */
 const LIGNE = "btn-line !border-encre/30 hover:!bg-encre hover:!text-papier";
+const ETAPES = 4;
 
 type Voie = "whatsapp" | "email";
+type Pret = { voie: Voie; sujet: string; texte: string };
 
-const lien = (voie: Voie, sujet: string, texte: string) =>
+const lien = ({ sujet, texte }: Pret, voie: Voie) =>
   voie === "whatsapp" ? `${WHATSAPP_LINK}?text=${encodeURIComponent(texte)}` : `mailto:${EMAIL}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(texte)}`;
 
 /**
- * Le visiteur coche ce qu'il veut, le message s'écrit tout seul, et il l'envoie
- * depuis son WhatsApp ou sa messagerie. Rien ne passe par le site.
+ * Quatre petites étapes à toucher du doigt. Le message s'écrit tout seul, et le
+ * visiteur l'envoie depuis son WhatsApp ou sa messagerie. Rien ne passe par le site.
  */
 export function ContactForm() {
   const t = useTranslations("contact.form");
-  const [pret, setPret] = useState<{ voie: Voie; sujet: string; texte: string } | null>(null);
-  const bilan = useRef<HTMLDivElement>(null);
+  const [etape, setEtape] = useState(0);
+  const [manque, setManque] = useState(false);
+  const [pret, setPret] = useState<Pret | null>(null);
+  const haut = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  // Les clés viennent de choix.ts : toutes existent dans messages/*.json.
+  const dit = (cle: string) => t(cle as Parameters<typeof t>[0]);
+
+  const remonte = () =>
+    requestAnimationFrame(() => {
+      haut.current?.focus({ preventScroll: true });
+      const y = haut.current?.getBoundingClientRect().top ?? 0;
+      if (y < 60 || y > window.innerHeight * 0.6) haut.current?.scrollIntoView({ block: "start" });
+    });
+  const va = (n: number) => {
+    if (n > 0 && !new FormData(form.current!).has("types")) {
+      setManque(true);
+      setEtape(0);
+      return remonte();
+    }
+    setManque(false);
+    setEtape(n);
+    remonte();
+  };
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (etape < ETAPES - 1) return va(etape + 1); // touche Entrée au milieu du formulaire
     const bouton = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const voie: Voie = bouton?.value === "email" ? "email" : "whatsapp";
     const data = new FormData(event.currentTarget);
     const lu = (cle: string) => String(data.get(cle) ?? "").trim();
-    const type = t(`types.${lu("type") as (typeof TYPES)[number]}`);
-    const besoins = data.getAll("besoins").map((b) => t(`needs.${b as (typeof BESOINS)[number]}`));
-    const delai = lu("delai");
+    const choisi = (nom: string, famille = nom) =>
+      data
+        .getAll(nom)
+        .map((v) => dit(`${famille}.${v}`))
+        .join(", ");
+    const ligne = (cle: string, valeur: string) => valeur && `${dit(`msg.${cle}`)} : ${valeur}`;
+    const types = choisi("types");
     const texte = [
       `${t("msg.hello", { name: lu("name") })}\n`,
-      `${t("msg.type")} : ${type}`,
-      lu("activity") && `${t("msg.activity")} : ${lu("activity")}`,
-      besoins.length && `${t("msg.needs")} : ${besoins.join(", ")}`,
-      delai && `${t("msg.when")} : ${t(`delays.${delai as (typeof DELAIS)[number]}`)}`,
-      lu("budget") && `${t("msg.budget")} : ${lu("budget")}`,
+      ligne("type", types),
+      ligne("activity", lu("activity")),
+      ligne("city", lu("city")),
+      ligne("needs", choisi("needs")),
+      ligne("pages", choisi("pageCounts")),
+      ligne("style", choisi("styles")),
+      ligne("motion", choisi("motions")),
+      ligne("like", lu("like")),
+      ligne("have", choisi("haves")),
+      ligne("extra", choisi("extras")),
+      ligne("when", choisi("delays")),
+      ligne("budget", lu("budget")),
       lu("message") && `\n${lu("message")}`,
     ]
       .filter(Boolean)
       .join("\n");
-    const suite = { voie, sujet: `${type} : ${lu("name")}`, texte };
+    const suite: Pret = { voie, sujet: `${types} : ${lu("name")}`, texte };
     setPret(suite);
-    if (voie === "whatsapp") window.open(lien(voie, suite.sujet, texte), "_blank", "noopener");
-    else window.location.href = lien(voie, suite.sujet, texte);
-    requestAnimationFrame(() => {
-      bilan.current?.focus({ preventScroll: true });
-      bilan.current?.scrollIntoView({ block: "start" });
-    });
+    if (voie === "whatsapp") window.open(lien(suite, voie), "_blank", "noopener");
+    else window.location.href = lien(suite, voie);
+    remonte();
   }
 
-  const legende = "mb-4 block text-[18px] font-semibold text-encre";
+  const question = (cle: string, plusieurs?: boolean) => (
+    <legend className="mb-4 block text-[clamp(1.25rem,1.7vw,1.5rem)] font-bold leading-tight tracking-[-0.015em]">
+      {dit(cle)}
+      {plusieurs && <small className="mt-1 block text-[15px] font-normal tracking-normal text-encre/65">{t("many")}</small>}
+    </legend>
+  );
+  const choix = (nom: string, valeurs: readonly string[], unique?: boolean) => (
+    <div className="flex flex-wrap gap-2.5">
+      {valeurs.map((v) => (
+        <label key={v} className="choix">
+          <input type={unique ? "radio" : "checkbox"} name={nom} value={v} onChange={nom === "types" ? () => setManque(false) : undefined} />
+          <span>{dit(`${nom}.${v}`)}</span>
+        </label>
+      ))}
+    </div>
+  );
   const champ =
     "w-full rounded-[14px] border-2 border-encre/15 bg-transparent px-4 py-3 text-[17px] text-encre outline-none transition-colors placeholder:text-encre/45 focus:border-encre";
-  const choix = "choix";
+  const texte = (nom: string, options: { requis?: boolean; auto?: string; max?: number; mode?: "url" } = {}) => (
+    <label className="block">
+      <span className="mb-2 block text-[16px] font-semibold">
+        {dit(nom)} {!options.requis && <small className="text-[15px] font-normal text-encre/65">{t("optional")}</small>}
+      </span>
+      <input name={nom} required={options.requis} autoComplete={options.auto ?? "off"} inputMode={options.mode} maxLength={options.max ?? 120} className={champ} placeholder={dit(`${nom}Ph`)} />
+    </label>
+  );
+  // Les étapes restent dans la page : revenir en arrière retrouve toutes les réponses.
+  const page = (n: number, contenu: React.ReactNode) => (
+    <div hidden={etape !== n} className="etape space-y-9">
+      {contenu}
+    </div>
+  );
 
   return (
-    <>
+    <div ref={haut} tabIndex={-1} className="scroll-mt-[calc(var(--nav-h)+1.5rem)] outline-none">
       {pret && (
-        <div ref={bilan} tabIndex={-1} role="status" className="scroll-mt-[calc(var(--nav-h)+2.5rem)] outline-none">
+        <div role="status">
           <p className="font-display text-[clamp(1.6rem,3vw,2.25rem)] font-bold leading-tight tracking-[-0.02em]">{t("successTitle")}</p>
           <p className="mt-3 text-[16px] leading-relaxed text-encre/75">{t(pret.voie === "whatsapp" ? "successWhatsapp" : "successEmail")}</p>
           <p className="mt-6 whitespace-pre-line break-words rounded-[18px] bg-encre/5 p-5 text-[16px] leading-relaxed">{pret.texte}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a href={lien("whatsapp", pret.sujet, pret.texte)} target="_blank" rel="noopener noreferrer" className={pret.voie === "whatsapp" ? "btn-rouge" : LIGNE}>
+            <a href={lien(pret, "whatsapp")} target="_blank" rel="noopener noreferrer" className={pret.voie === "whatsapp" ? "btn-rouge" : LIGNE}>
               {t("openWhatsapp")}
             </a>
-            <a href={lien("email", pret.sujet, pret.texte)} className={pret.voie === "email" ? "btn-rouge" : LIGNE}>
+            <a href={lien(pret, "email")} className={pret.voie === "email" ? "btn-rouge" : LIGNE}>
               {t("openEmail")}
             </a>
             <button type="button" onClick={() => setPret(null)} className={LIGNE}>
@@ -80,81 +138,121 @@ export function ContactForm() {
           </div>
         </div>
       )}
-      {/* Le formulaire reste en place : « Modifier » retrouve toutes les réponses. */}
-      <form onSubmit={onSubmit} hidden={!!pret} className="space-y-9">
-        <fieldset>
-          <legend className={legende}>{t("type")}</legend>
-          <div className="flex flex-wrap gap-2.5">
-            {TYPES.map((k) => (
-              <label key={k} className={choix}>
-                <input type="radio" name="type" value={k} required />
-                <span>{t(`types.${k}`)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
 
-        <fieldset>
-          <legend className={legende}>
-            {t("need")} <small className="text-[15px] font-normal text-encre/65">{t("needHint")}</small>
-          </legend>
-          <div className="flex flex-wrap gap-2.5">
-            {BESOINS.map((k) => (
-              <label key={k} className={choix}>
-                <input type="checkbox" name="besoins" value={k} />
-                <span>{t(`needs.${k}`)}</span>
-              </label>
+      <form ref={form} onSubmit={onSubmit} hidden={!!pret} noValidate={etape < ETAPES - 1}>
+        {/* Les points avancent avec le visiteur. */}
+        <div className="mb-8 flex items-center gap-4" role="group" aria-label={t("progress", { n: etape + 1, total: ETAPES })}>
+          <span aria-hidden="true" className="flex items-center gap-2">
+            {Array.from({ length: ETAPES }, (_, i) => (
+              <i key={i} className="pas" data-pas={i < etape ? "fait" : i === etape ? "ici" : "apres"} />
             ))}
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend className={legende}>{t("when")}</legend>
-          <div className="flex flex-wrap gap-2.5">
-            {DELAIS.map((k) => (
-              <label key={k} className={choix}>
-                <input type="radio" name="delai" value={k} />
-                <span>{t(`delays.${k}`)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-2 block text-[16px] font-semibold">{t("name")}</span>
-            <input name="name" required autoComplete="name" maxLength={80} className={champ} placeholder={t("namePh")} />
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-[16px] font-semibold">{t("activity")}</span>
-            <input name="activity" autoComplete="organization" maxLength={120} className={champ} placeholder={t("activityPh")} />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="mb-2 block text-[16px] font-semibold">
-              {t("budget")} <small className="text-[15px] font-normal text-encre/65">{t("optional")}</small>
-            </span>
-            <input name="budget" maxLength={80} className={champ} placeholder={t("budgetPh")} />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="mb-2 block text-[16px] font-semibold">
-              {t("message")} <small className="text-[15px] font-normal text-encre/65">{t("optional")}</small>
-            </span>
-            <textarea name="message" rows={3} maxLength={1200} className={`${champ} resize-y`} placeholder={t("messagePh")} />
-          </label>
+          </span>
+          <span aria-live="polite" className="text-[15px] text-encre/70">
+            {t("progress", { n: etape + 1, total: ETAPES })}
+          </span>
         </div>
 
-        <div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button type="submit" value="whatsapp" className="btn-rouge">
-              {t("submitWhatsapp")}
+        {page(
+          0,
+          <fieldset aria-describedby={manque ? "manque" : undefined}>
+            {question("type", true)}
+            {choix("types", TYPES)}
+            {manque && (
+              <p id="manque" role="alert" className="mt-4 text-[16px] font-semibold text-rouge">
+                {t("typeError")}
+              </p>
+            )}
+          </fieldset>,
+        )}
+
+        {page(
+          1,
+          <fieldset>
+            {question("need", true)}
+            <div className="space-y-7">
+              {GROUPES.map((g) => (
+                <div key={g.cle} role="group" aria-label={dit(`groups.${g.cle}`)}>
+                  <p className="mb-3 text-[16px] font-semibold">{dit(`groups.${g.cle}`)}</p>
+                  {choix("needs", g.choix)}
+                </div>
+              ))}
+            </div>
+          </fieldset>,
+        )}
+
+        {page(
+          2,
+          <>
+            <fieldset>
+              {question("style", true)}
+              {choix("styles", STYLES)}
+            </fieldset>
+            <fieldset>
+              {question("motion")}
+              {choix("motions", MOUVEMENTS, true)}
+            </fieldset>
+            <fieldset>
+              {question("pages")}
+              {choix("pageCounts", PAGES, true)}
+            </fieldset>
+            {texte("like", { mode: "url", max: 200 })}
+          </>,
+        )}
+
+        {page(
+          3,
+          <>
+            <fieldset>
+              {question("have", true)}
+              {choix("haves", DEJA)}
+            </fieldset>
+            <fieldset>
+              {question("extra", true)}
+              {choix("extras", EN_PLUS)}
+            </fieldset>
+            <fieldset>
+              {question("when")}
+              {choix("delays", DELAIS, true)}
+            </fieldset>
+            <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+              {texte("name", { requis: true, auto: "name", max: 80 })}
+              {texte("activity", { auto: "organization" })}
+              {texte("city", { auto: "address-level2", max: 80 })}
+              {texte("budget", { max: 80 })}
+              <label className="block sm:col-span-2">
+                <span className="mb-2 block text-[16px] font-semibold">
+                  {t("message")} <small className="text-[15px] font-normal text-encre/65">{t("optional")}</small>
+                </span>
+                <textarea name="message" rows={3} maxLength={1000} className={`${champ} resize-y`} placeholder={t("messagePh")} />
+              </label>
+            </div>
+          </>,
+        )}
+
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {/* `key` : sans elle, un double appui sur « Continuer » enverrait le formulaire. */}
+          {etape < ETAPES - 1 ? (
+            <button key="suite" type="button" onClick={() => va(etape + 1)} className="btn-rouge">
+              {t("next")}
             </button>
-            <button type="submit" value="email" className={LIGNE}>
-              {t("submitEmail")}
+          ) : (
+            <>
+              <button key="whatsapp" type="submit" value="whatsapp" className="btn-rouge">
+                {t("submitWhatsapp")}
+              </button>
+              <button key="email" type="submit" value="email" className={LIGNE}>
+                {t("submitEmail")}
+              </button>
+            </>
+          )}
+          {etape > 0 && (
+            <button key="retour" type="button" onClick={() => va(etape - 1)} className={LIGNE}>
+              {t("back")}
             </button>
-          </div>
-          <p className="mt-4 text-[15px] leading-relaxed text-encre/70">{t("privacy")}</p>
+          )}
         </div>
+        {etape === ETAPES - 1 && <p className="mt-4 text-[15px] leading-relaxed text-encre/70">{t("privacy")}</p>}
       </form>
-    </>
+    </div>
   );
 }

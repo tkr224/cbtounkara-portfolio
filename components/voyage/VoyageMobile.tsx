@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { Logo } from "@/components/layout/Logo";
 import { useGrandEcran, useReducedMotion } from "@/lib/motion";
 import { arrivee } from "./arrivee";
-import { CASSURES, ECLATS } from "./eclats";
+import { ECLATS, POUSSIERES } from "./eclats";
 import { Fin, prepareFin } from "./Fin";
 import { dessinePhrase, mesurePhrase, type Phrase } from "./mots";
 import { Mots } from "./LigneMots";
@@ -13,7 +13,7 @@ import { cl, io, mix, ou, p } from "./scenes";
 
 /**
  * L'ouverture sur téléphone, courte : trois points, une question, les projets
- * qui explosent et restent figés, le point les avale, une réponse, le logo.
+ * suspendus dans un grand espace blanc, le point les avale, une réponse, le logo.
  * Longueurs en hauteurs d'écran.
  */
 const ETAPES = { ouverture: 0.5, idee: 0.95, eclat: 1.75, reponse: 0.95, fin: 1.5 };
@@ -45,7 +45,9 @@ export function VoyageMobile() {
     const legende = $<HTMLElement>("[data-legende]")[0];
     const onde = $<HTMLElement>("[data-onde]")[0];
     const point = $<HTMLElement>("[data-point]")[0];
-    const cartes = $<HTMLElement>("[data-eclat]").map((e) => ({ e, bouts: $<HTMLElement>("[data-bout]", e) }));
+    const cartes = $<HTMLElement>("[data-eclat]");
+    const grains = $<HTMLElement>("[data-grain]");
+    const espace = $<HTMLElement>("[data-espace]")[0];
     const fin = prepareFin(root);
 
     let W = 0;
@@ -70,43 +72,54 @@ export function VoyageMobile() {
       point.style.transform = `translate3d(${x}px,${y}px,0) rotate(${Math.atan2(vy, vx)}rad) scale(${(r / 50) * (1 + v)},${(r / 50) * (1 - v * 0.5)})`;
     };
 
-    /** Les projets sortent du point, se cassent, restent suspendus, puis repartent dedans. */
+    /**
+     * Les projets jaillissent du point vers nous, puis le temps s'arrête : ils
+     * restent suspendus, et c'est nous qui avançons doucement entre eux.
+     */
     const eclate = (u: number) => {
-      // Très vite, puis presque arrêté : c'est ce qui donne l'effet de temps figé.
-      const fige = p(u, 0.06, 0.7);
-      const z = p(u, 0.64, 0.97);
-      cartes.forEach(({ e, bouts }, i) => {
-        const [, cx, cy, , angle, prof] = ECLATS[i];
-        const x = (cx / 100 - 0.5) * W;
-        const y = (cy / 100 - 0.5) * H;
-        const loin = cl(Math.hypot(x / W, y / H) / 0.7);
-        const k = ou(p(u, 0.05 + loin * 0.05, 0.3 + loin * 0.06));
-        const derive = 1 + fige * 0.06 * prof;
-        const g = p(z, loin * 0.38, 0.6 + loin * 0.38);
+      const avance = p(u, 0.1, 0.72);
+      const z = p(u, 0.66, 0.97);
+      const camera = avance * 0.3;
+      /** Taille apparente d'un objet à la distance `d`, une fois la caméra avancée. */
+      const vue = (d: number) => (d - 0.15) / (d - camera);
+
+      cartes.forEach((e, i) => {
+        const [, cx, cy, , bascule, angle, d] = ECLATS[i];
+        const loin = (d - 1.3) / 2.1;
+        const v = vue(d);
+        const x = (cx / 100 - 0.5) * W * v;
+        const y = (cy / 100 - 0.5) * H * v;
+        const k = ou(p(u, 0.03 + loin * 0.08, 0.27 + loin * 0.08));
+        const ordre = cl(Math.hypot(x / W, y / H) / 0.75);
+        const g = p(z, ordre * 0.38, 0.6 + ordre * 0.38);
         const s = g * g * (3 - 2 * g);
-        const a = s * 3.6;
-        const X = x * k * derive;
-        const Y = y * k * derive - fige * 14 * prof;
-        const c = Math.cos(a) * (1 - s);
-        const n = Math.sin(a) * (1 - s);
-        const r = angle * mix(-5, 1, k) + fige * angle * 0.35;
-        e.style.opacity = String(g > 0.985 ? 0 : cl(k * 8));
-        e.style.transform = `translate3d(${X * c - Y * n}px,${X * n + Y * c}px,0) rotate(${r + (a * 180) / Math.PI}deg) scale(${mix(0.04, 1, k) * (1 - s)})`;
-        // La cassure s'ouvre après le choc, puis continue tout doucement.
-        const o = ou(p(u, 0.16 + loin * 0.05, 0.34)) * 3 + fige * 4.5 * prof + s * 46;
-        bouts.forEach((b, j) => {
-          const m = CASSURES[i % CASSURES.length][j];
-          b.style.transform = `translate3d(${m.dx * o}px,${m.dy * o}px,0) rotate(${m.r * (o / 12)}deg)`;
-        });
+        const a = s * 3.4;
+        const c = Math.cos(a) * (1 - s) * k;
+        const n = Math.sin(a) * (1 - s) * k;
+        const ry = bascule * mix(3.2, 1 - avance * 0.35, k);
+        e.style.opacity = String(g > 0.985 ? 0 : cl(k * 5));
+        e.style.transform = `translate3d(${x * c - y * n}px,${x * n + y * c}px,0) perspective(700px) rotateY(${ry}deg) rotateZ(${angle + (a * 180) / Math.PI}deg) scale(${v * mix(0.03, 1, k) * (1 - s)})`;
       });
-      const choc = p(u, 0.05, 0.3);
-      onde.style.opacity = String(choc > 0 && choc < 1 ? 1 - choc : 0);
+      grains.forEach((e, i) => {
+        const [cx, cy, , d] = POUSSIERES[i];
+        const v = vue(d);
+        const k = ou(p(u, 0.04, 0.3));
+        const s = io(p(z, 0.05 + (i % 4) * 0.1, 0.6 + (i % 4) * 0.1));
+        e.style.opacity = String(cl(k * 4) * (1 - p(s, 0.9, 1)));
+        e.style.transform = `translate3d(${(cx / 100 - 0.5) * W * v * k * (1 - s)}px,${(cy / 100 - 0.5) * H * v * k * (1 - s)}px,0) scale(${v * k * (1 - s * 0.7)})`;
+      });
+
+      espace.style.opacity = String(p(u, 0, 0.16) * (1 - p(u, 0.84, 1)));
+      const choc = p(u, 0.03, 0.26);
+      onde.style.opacity = String(choc > 0 && choc < 1 ? (1 - choc) * 0.5 : 0);
       onde.style.transform = `translate3d(${W / 2}px,${H / 2}px,0) scale(${mix(0.2, 9, ou(choc))})`;
-      const l = ou(p(u, 0.2, 0.3)) * (1 - p(u, 0.62, 0.7));
+      const l = ou(p(u, 0.2, 0.32)) * (1 - p(u, 0.62, 0.7));
       legende.style.opacity = String(l);
-      legende.style.transform = `translate3d(0,${(1 - l) * 40}px,0)`;
+      legende.style.transform = `translate3d(0,${(1 - l) * 30}px,0)`;
       const avale = z > 0 && z < 1 ? 0.8 * io(p(z, 0.1, 0.8)) * (1 - p(z, 0.88, 1)) + 0.1 * Math.abs(Math.sin(z * 30)) * Math.sin(z * Math.PI) : 0;
-      place(W / 2, H / 2, RAYON * (1 + 0.7 * Math.sin(p(u, 0, 0.12) * Math.PI) + avale));
+      // Pendant l'arrêt du temps, le point s'éloigne aussi : il devient tout petit au fond.
+      const recul = 1 - 0.45 * io(p(u, 0.12, 0.3)) * (1 - p(z, 0, 0.25));
+      place(W / 2, H / 2, RAYON * (recul + 0.7 * Math.sin(p(u, 0, 0.12) * Math.PI) + avale));
     };
 
     const dit = (n: number, style: number, u: number) => {
@@ -119,15 +132,8 @@ export function VoyageMobile() {
       while (i > 0 && x < DEBUTS[i]) i--;
       const nom = NOMS[i];
       const u = cl((x - DEBUTS[i]) / ETAPES[nom]);
-      const noir = nom === "eclat" || nom === "reponse";
-      // Trois fonds : blanc, noir pour les projets, blanc pour le logo. Chacun s'ouvre depuis le point.
-      const actif = noir ? 1 : nom === "fin" ? 2 : 0;
-      const ouvre = nom === "eclat" || nom === "fin" ? p(u, 0, nom === "fin" ? 0.1 : 0.12) : 1;
-      panneaux.forEach((n, k) => {
-        n.style.visibility = k === actif || (k === actif - 1 && ouvre < 1) ? "visible" : "hidden";
-        n.style.clipPath = k === actif && ouvre < 1 ? `circle(${RAYON * 1.25 + ou(ouvre) * Math.hypot(W, H) * 0.52}px at 50% 50%)` : "none";
-      });
-      root.dataset.noir = noir && ouvre > 0.5 ? "1" : "0";
+      const actif = nom === "eclat" || nom === "reponse" ? 1 : nom === "fin" ? 2 : 0;
+      panneaux.forEach((n, k) => (n.style.visibility = k === actif ? "visible" : "hidden"));
       blocs.forEach((b, k) => (b.style.visibility = (k ? nom === "reponse" : nom === "idee") ? "visible" : "hidden"));
       point.style.opacity = nom === "ouverture" || nom === "fin" ? "0" : "1";
       trois[0].style.visibility = nom === "ouverture" ? "inherit" : "hidden";
@@ -149,7 +155,7 @@ export function VoyageMobile() {
       } else if (nom === "eclat") eclate(u);
       else if (nom === "reponse") {
         // Tout est avalé : il ne reste que le point et ses mots.
-        [...cartes.map((c) => c.e), legende, onde].forEach((e) => (e.style.opacity = "0"));
+        [...cartes, ...grains, legende, onde, espace].forEach((e) => (e.style.opacity = "0"));
         dit(1, 7, u);
       } else fin(u, W, H, true);
       if (nom !== "idee") trois.forEach((n) => (n.style.visibility = "hidden"));
@@ -214,30 +220,38 @@ export function VoyageMobile() {
           </p>
         </div>
 
-        {/* Les projets, cassés et figés. */}
-        <div data-panneau className="invisible absolute inset-0 bg-encre text-papier">
-          <i data-onde aria-hidden="true" className="absolute -left-[50px] -top-[50px] block h-[100px] w-[100px] rounded-full border-2 border-rouge opacity-0" />
+        {/* Les projets, suspendus dans le blanc. */}
+        <div data-panneau className="invisible absolute inset-0 bg-papier">
           <div aria-hidden="true">
-            {ECLATS.map(([nom, , , largeur, , , vertical], i) => (
+            <div data-espace className="espace absolute inset-0 opacity-0" />
+            <i data-onde className="absolute -left-[50px] -top-[50px] block h-[100px] w-[100px] rounded-full border border-rouge opacity-0" />
+            {POUSSIERES.map(([, , taille, distance], i) => (
+              <i key={i} data-grain className="grain" style={{ width: taille, height: taille, background: `rgb(8 8 8 / ${0.75 - distance * 0.2})` }} />
+            ))}
+            {ECLATS.map(([nom, , , largeur, , , distance, vertical, lueur]) => (
               <div
                 key={nom}
                 data-eclat
                 className="eclat"
-                style={{ "--l": largeur, "--h": largeur * (vertical ? 1.25 : 0.625) } as React.CSSProperties}
-              >
-                {CASSURES[i % CASSURES.length].map((m, j) => (
-                  <i key={j} data-bout style={{ clipPath: m.forme, backgroundImage: `url(/eclats/${nom}.webp)` }} />
-                ))}
-              </div>
+                style={
+                  {
+                    "--l": largeur,
+                    "--h": largeur * (vertical ? 1.25 : 0.625),
+                    "--lueur": lueur,
+                    "--brume": Math.min(0.62, Math.max(0, (distance - 1.5) * 0.34)),
+                    backgroundImage: `url(/eclats/${nom}.webp)`,
+                  } as React.CSSProperties
+                }
+              />
             ))}
           </div>
-          <p data-legende className="absolute inset-x-5 bottom-[calc(100lvh-100svh+1.5rem)] z-10 mx-auto w-fit rounded-[14px] bg-papier px-5 py-3 text-center text-[17px] font-semibold text-encre opacity-0">{t("deja")}</p>
+          <p data-legende className="absolute inset-x-5 bottom-[calc(100lvh-100svh+1.75rem)] z-10 text-balance text-center text-[1.375rem] font-bold leading-tight tracking-[-0.02em] opacity-0">{t("deja")}</p>
         </div>
 
         <Fin entrer={t("enter")} demarrer={t("start")} />
 
-        {(["0", "reponse"] as const).map((n, i) => (
-          <div key={n} data-phrase className={`phrase invisible ${i ? "text-papier" : ""}`}>
+        {(["0", "reponse"] as const).map((n) => (
+          <div key={n} data-phrase className="phrase invisible">
             <p className="sr-only">{t(`mots.${n}`)}</p>
             <p aria-hidden="true">
               <Mots texte={t(`mots.${n}`)} />
