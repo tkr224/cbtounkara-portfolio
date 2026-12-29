@@ -33,7 +33,8 @@ export function VoyageMobile() {
     const root = racine.current;
     const html = document.documentElement;
     if (reduced) delete html.dataset.voyage;
-    if (!root || reduced || large) return;
+    // Cachée sur ordinateur : au premier rendu, `large` n'est pas encore connu, la taille si.
+    if (!root || reduced || large || !root.clientWidth) return;
 
     const $ = <T extends Element>(s: string, e: ParentNode = root) => [...e.querySelectorAll<T>(s)];
     const ecran = root.firstElementChild as HTMLElement;

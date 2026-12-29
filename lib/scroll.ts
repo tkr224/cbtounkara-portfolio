@@ -30,7 +30,8 @@ export function lockScroll(locked: boolean) {
 export function scrollToHash(hash: string) {
   const el = document.querySelector<HTMLElement>(hash);
   if (!el) return scrollToTop();
-  const top = el.getBoundingClientRect().top + window.scrollY;
+  // `scroll-margin-top` laisse la place du menu, quand la cible en a un.
+  const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(el).scrollMarginTop || "0"));
   if (current) {
     current.resize(); // la page vient peut-être de changer de hauteur
     current.scrollTo(top, { immediate: true, force: true });
