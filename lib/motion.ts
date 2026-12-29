@@ -50,3 +50,19 @@ export function useReducedMotion(): boolean {
 export function hasFinePointer(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
+
+/** Ordinateur ou grande tablette couchée : même condition que la variante `cote:` (tailwind.config.ts). */
+export const GRAND_ECRAN = "(min-width: 900px) and (min-height: 500px)";
+
+/** Suit la taille de l'écran. Vaut `false` au rendu serveur. */
+export function useGrandEcran(): boolean {
+  return useSyncExternalStore(
+    (dit) => {
+      const m = window.matchMedia(GRAND_ECRAN);
+      m.addEventListener("change", dit);
+      return () => m.removeEventListener("change", dit);
+    },
+    () => window.matchMedia(GRAND_ECRAN).matches,
+    () => false,
+  );
+}

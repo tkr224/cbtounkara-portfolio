@@ -174,7 +174,7 @@ export async function Accueil({ locale }: { locale: Locale }) {
           <Link href="/services" className="btn-encre">
             {t("clientServices")}
           </Link>
-          <Link href="/contact" className="btn-line">
+          <Link href="/contact#projet" className="btn-line">
             {t("clientContact")}
           </Link>
         </div>

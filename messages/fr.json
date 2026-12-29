@@ -59,9 +59,9 @@
     "eyebrow": "Contact",
     "line1": "Un projet en tête ?",
     "line2": "Parlons-en.",
-    "text": "Premier appel gratuit, 30 minutes.",
-    "primary": "Nous écrire",
-    "secondary": "Réserver un appel",
+    "text": "Cochez ce qu’il vous faut, le message s’écrit tout seul.",
+    "primary": "Démarrer un projet",
+    "secondary": "Écrire sur WhatsApp",
     "orWrite": "Ou écrivez-moi"
   },
   "work": {
@@ -139,17 +139,12 @@
   },
   "contact": {
     "metaTitle": "Contact",
-    "metaDescription": "Écrivez au studio CB Tounkara sur WhatsApp ou par e-mail, ou réservez un premier appel gratuit de 30 minutes.",
+    "metaDescription": "Dites ce qu’il vous faut en quelques clics, puis envoyez-le à CB Tounkara sur WhatsApp ou par e-mail.",
     "eyebrow": "Contact",
     "title": "Travaillons ensemble.",
     "intro": "Un site, une application ou une idée encore floue : écrivez-nous. On répond généralement dans la journée.",
     "channelsTitle": "Nous joindre",
     "channels": {
-      "calendly": {
-        "title": "Réserver un appel",
-        "text": "Appel découverte gratuit de 30 minutes.",
-        "action": "Choisir un créneau"
-      },
       "whatsapp": {
         "title": "Écrire sur WhatsApp",
         "action": "Ouvrir la conversation"
@@ -160,39 +155,60 @@
       }
     },
     "form": {
-      "title": "Écrivez-nous.",
-      "intro": "Quelques lignes suffisent pour commencer.",
-      "name": "Nom",
-      "namePh": "Votre nom",
-      "email": "E-mail",
-      "emailPh": "vous@exemple.com",
-      "type": "Type de projet",
-      "typePh": "Choisissez un type de projet",
+      "title": "Votre projet.",
+      "intro": "Cochez ce qu’il vous faut. Le message s’écrit tout seul, vous n’avez plus qu’à l’envoyer.",
+      "type": "Vous voulez quoi ?",
       "types": {
-        "landing": "Landing page",
-        "portfolio": "Portfolio",
-        "showcase": "Site vitrine",
-        "shop": "Boutique en ligne",
-        "app": "Application web",
-        "platform": "Plateforme sur mesure",
-        "other": "Autre"
-      },
-      "budget": "Budget",
-      "budgetPh": "Choisissez une fourchette",
-      "budgets": {
-        "lt1": "Moins de 1 000 000 GNF",
-        "b1to3": "De 1 000 000 à 3 000 000 GNF",
-        "b3to8": "De 3 000 000 à 8 000 000 GNF",
-        "gt8": "Plus de 8 000 000 GNF",
+        "showcase": "Un site vitrine",
+        "shop": "Une boutique en ligne",
+        "app": "Une application",
+        "redesign": "Refaire mon site",
         "unknown": "Je ne sais pas encore"
       },
-      "message": "Message",
-      "messagePh": "Parlez-nous de votre projet, de vos objectifs et de vos délais.",
-      "submit": "Préparer l’e-mail",
-      "successTitle": "Votre e-mail est prêt.",
-      "successText": "Il s’ouvre dans votre messagerie : il ne reste qu’à l’envoyer. Rien ne s’ouvre ? Écrivez-nous à {email}.",
-      "again": "Revenir au formulaire",
-      "privacy": "Vos informations servent uniquement à vous répondre."
+      "need": "Il faut quoi dedans ?",
+      "needHint": "(plusieurs choix possibles)",
+      "needs": {
+        "photos": "Galerie photos",
+        "reviews": "Avis clients",
+        "quote": "Demande de devis",
+        "booking": "Prise de rendez-vous",
+        "payment": "Paiement en ligne",
+        "contact": "WhatsApp et téléphone",
+        "languages": "Plusieurs langues",
+        "logo": "Un logo aussi"
+      },
+      "when": "C’est pour quand ?",
+      "delays": {
+        "asap": "Dès que possible",
+        "month": "Dans le mois",
+        "relaxed": "Pas pressé"
+      },
+      "name": "Votre nom",
+      "namePh": "Marie Dupont",
+      "activity": "Votre activité",
+      "activityPh": "Peintre, restaurant, association…",
+      "budget": "Votre budget",
+      "budgetPh": "Un montant ou une idée",
+      "optional": "(facultatif)",
+      "message": "Autre chose à dire ?",
+      "messagePh": "Un site que vous aimez, une question, une idée…",
+      "submitWhatsapp": "Envoyer sur WhatsApp",
+      "submitEmail": "Envoyer par e-mail",
+      "successTitle": "Votre message est prêt.",
+      "successWhatsapp": "WhatsApp s’ouvre avec ce message. Il ne reste qu’à l’envoyer.",
+      "successEmail": "Votre messagerie s’ouvre avec ce message. Il ne reste qu’à l’envoyer.",
+      "openWhatsapp": "Ouvrir WhatsApp",
+      "openEmail": "Ouvrir l’e-mail",
+      "again": "Modifier",
+      "privacy": "Le site ne garde rien. Le message part de votre WhatsApp ou de votre messagerie.",
+      "msg": {
+        "hello": "Bonjour, je suis {name}. J’ai un projet pour vous.",
+        "type": "Je veux",
+        "activity": "Mon activité",
+        "needs": "Il me faut",
+        "when": "Pour quand",
+        "budget": "Mon budget"
+      }
     }
   },
   "voyage": {
@@ -238,7 +254,8 @@
       "4": "Qui marche même sans internet.",
       "5": "Où l’on réserve.",
       "6": "Où l’on progresse.",
-      "7": "Et vous, je vous crée quoi ?"
+      "7": "Et vous, je vous crée quoi ?",
+      "reponse": "Je la crée pour vous."
     },
     "fil": {
       "1": "Un site où l’on vend,",
@@ -247,7 +264,8 @@
       "4": "qui marche même sans internet,",
       "5": "où l’on réserve,",
       "6": "où l’on progresse."
-    }
+    },
+    "deja": "Voilà ce que j’ai déjà créé"
   },
   "home": {
     "title1": "Un studio.",
@@ -277,7 +295,7 @@
     },
     "form": {
       "title": "Le formulaire de contact",
-      "text": "Il prépare un e-mail dans votre propre messagerie. Rien n’est envoyé ni gardé par le site. Si vous nous écrivez, votre message sert uniquement à vous répondre, et nous l’effaçons si vous le demandez."
+      "text": "Il prépare un message que vous envoyez vous-même, depuis votre WhatsApp ou votre messagerie. Rien n’est envoyé ni gardé par le site. Votre message sert uniquement à vous répondre, et nous l’effaçons si vous le demandez."
     },
     "browser": {
       "title": "Ce qui reste dans votre navigateur",
@@ -285,7 +303,7 @@
     },
     "links": {
       "title": "Les liens vers d’autres services",
-      "text": "WhatsApp, Calendly, GitHub et les applications du studio ont leurs propres règles. Elles s’appliquent quand vous quittez ce site."
+      "text": "WhatsApp, GitHub et les applications du studio ont leurs propres règles. Elles s’appliquent quand vous quittez ce site."
     },
     "hosting": {
       "title": "L’hébergement",

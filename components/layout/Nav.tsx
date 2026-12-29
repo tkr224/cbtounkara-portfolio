@@ -117,7 +117,7 @@ export function Nav({ locale }: { locale: Locale }) {
         <div className="flex items-center gap-3 sm:gap-5">
           <LocaleSwitch tone={tone} className="hidden lg:block" />
           <MotionToggle tone={tone} variant="compact" className="hidden lg:inline-flex" />
-          <Link href="/contact" className="btn-rouge hidden min-h-[44px] whitespace-nowrap px-5 text-[16px] xl:inline-flex">
+          <Link href="/contact#projet" className="btn-rouge hidden min-h-[44px] whitespace-nowrap px-5 text-[16px] xl:inline-flex">
             {t("cta")}
           </Link>
           <button
@@ -186,7 +186,7 @@ export function Nav({ locale }: { locale: Locale }) {
           </nav>
 
           <div className="space-y-6">
-            <Link href="/contact" className="btn-rouge w-full">
+            <Link href="/contact#projet" className="btn-rouge w-full">
               {t("cta")}
             </Link>
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-papier/10 pt-4">

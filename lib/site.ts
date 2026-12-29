@@ -6,7 +6,6 @@ export const SITE_NAME = "CB Tounkara";
 export const BRAND_NAME = SITE_NAME;
 export const FOUNDER = "Celso Bacire Tounkara";
 
-export const CALENDLY_LINK = "https://calendly.com/tunkaracelso/30min";
 export const WHATSAPP_LINK = "https://wa.me/244973238188";
 export const WHATSAPP_DISPLAY = "+244 973 238 188";
 export const EMAIL = "tunkaracelso@gmail.com";

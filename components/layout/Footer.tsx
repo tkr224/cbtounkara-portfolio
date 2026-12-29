@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { CALENDLY_LINK, EMAIL, FOUNDER, GITHUB_LINK, NAV_ITEMS, SITE_NAME, WHATSAPP_LINK } from "@/lib/site";
+import { EMAIL, FOUNDER, GITHUB_LINK, NAV_ITEMS, SITE_NAME, WHATSAPP_LINK } from "@/lib/site";
 import { Trois } from "@/components/motion/Trois";
 import { LocaleSwitch } from "./LocaleSwitch";
 import { Logo } from "./Logo";
@@ -16,7 +16,6 @@ export async function Footer({ locale }: { locale: Locale }) {
   const contacts = [
     { label: "WhatsApp", href: WHATSAPP_LINK },
     { label: "E-mail", href: `mailto:${EMAIL}` },
-    { label: "Calendly", href: CALENDLY_LINK },
     { label: "GitHub", href: GITHUB_LINK },
   ];
 

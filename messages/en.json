@@ -59,9 +59,9 @@
     "eyebrow": "Contact",
     "line1": "Got a project in mind?",
     "line2": "Let’s talk.",
-    "text": "First call is free, 30 minutes.",
-    "primary": "Write to us",
-    "secondary": "Book a call",
+    "text": "Tick what you need, the message writes itself.",
+    "primary": "Start a project",
+    "secondary": "Write on WhatsApp",
     "orWrite": "Or email me"
   },
   "work": {
@@ -139,17 +139,12 @@
   },
   "contact": {
     "metaTitle": "Contact",
-    "metaDescription": "Write to CB Tounkara on WhatsApp or by email, or book a free 30-minute first call.",
+    "metaDescription": "Say what you need in a few taps, then send it to CB Tounkara on WhatsApp or by email.",
     "eyebrow": "Contact",
     "title": "Let’s work together.",
     "intro": "A website, an app or a vague idea: write to us. We usually reply within the day.",
     "channelsTitle": "Reach us",
     "channels": {
-      "calendly": {
-        "title": "Book a call",
-        "text": "Free 30-minute discovery call.",
-        "action": "Pick a time"
-      },
       "whatsapp": {
         "title": "Write on WhatsApp",
         "action": "Open the chat"
@@ -160,39 +155,60 @@
       }
     },
     "form": {
-      "title": "Write to us.",
-      "intro": "A few lines are enough to get started.",
-      "name": "Name",
-      "namePh": "Your name",
-      "email": "Email",
-      "emailPh": "you@example.com",
-      "type": "Project type",
-      "typePh": "Choose a project type",
+      "title": "Your project.",
+      "intro": "Tick what you need. The message writes itself, all you do is send it.",
+      "type": "What do you want?",
       "types": {
-        "landing": "Landing page",
-        "portfolio": "Portfolio",
-        "showcase": "Showcase website",
-        "shop": "Online store",
-        "app": "Web application",
-        "platform": "Custom platform",
-        "other": "Other"
-      },
-      "budget": "Budget",
-      "budgetPh": "Choose a range",
-      "budgets": {
-        "lt1": "Under 1,000,000 GNF",
-        "b1to3": "1,000,000 to 3,000,000 GNF",
-        "b3to8": "3,000,000 to 8,000,000 GNF",
-        "gt8": "Over 8,000,000 GNF",
+        "showcase": "A showcase website",
+        "shop": "An online store",
+        "app": "An app",
+        "redesign": "A redesign of my site",
         "unknown": "Not sure yet"
       },
-      "message": "Message",
-      "messagePh": "Tell us about your project, your goals and your timing.",
-      "submit": "Prepare the email",
-      "successTitle": "Your email is ready.",
-      "successText": "It opens in your email app: all that’s left is to send it. Nothing opens? Write to us at {email}.",
-      "again": "Back to the form",
-      "privacy": "Your details are only used to reply to you."
+      "need": "What should it include?",
+      "needHint": "(pick as many as you like)",
+      "needs": {
+        "photos": "Photo gallery",
+        "reviews": "Customer reviews",
+        "quote": "Quote requests",
+        "booking": "Appointment booking",
+        "payment": "Online payment",
+        "contact": "WhatsApp and phone",
+        "languages": "Several languages",
+        "logo": "A logo too"
+      },
+      "when": "When do you need it?",
+      "delays": {
+        "asap": "As soon as possible",
+        "month": "Within a month",
+        "relaxed": "No rush"
+      },
+      "name": "Your name",
+      "namePh": "Jane Smith",
+      "activity": "What you do",
+      "activityPh": "Painter, restaurant, charity…",
+      "budget": "Your budget",
+      "budgetPh": "An amount or a rough idea",
+      "optional": "(optional)",
+      "message": "Anything else?",
+      "messagePh": "A site you like, a question, an idea…",
+      "submitWhatsapp": "Send on WhatsApp",
+      "submitEmail": "Send by email",
+      "successTitle": "Your message is ready.",
+      "successWhatsapp": "WhatsApp opens with this message. All that’s left is to send it.",
+      "successEmail": "Your email app opens with this message. All that’s left is to send it.",
+      "openWhatsapp": "Open WhatsApp",
+      "openEmail": "Open the email",
+      "again": "Edit",
+      "privacy": "This site keeps nothing. The message leaves from your own WhatsApp or email.",
+      "msg": {
+        "hello": "Hello, I’m {name}. I have a project for you.",
+        "type": "I want",
+        "activity": "What I do",
+        "needs": "I need",
+        "when": "When",
+        "budget": "My budget"
+      }
     }
   },
   "voyage": {
@@ -238,7 +254,8 @@
       "4": "That works even offline.",
       "5": "That takes bookings.",
       "6": "That builds skills.",
-      "7": "So, what can I build for you?"
+      "7": "So, what can I build for you?",
+      "reponse": "I’ll build it for you."
     },
     "fil": {
       "1": "A site that sells,",
@@ -247,7 +264,8 @@
       "4": "works even offline,",
       "5": "takes bookings,",
       "6": "builds skills."
-    }
+    },
+    "deja": "Here’s what I’ve already made"
   },
   "home": {
     "title1": "One studio.",
@@ -277,7 +295,7 @@
     },
     "form": {
       "title": "The contact form",
-      "text": "It prepares an email in your own email app. Nothing is sent or kept by the site. If you write to us, your message is only used to reply to you, and we delete it if you ask."
+      "text": "It prepares a message that you send yourself, from your own WhatsApp or email. Nothing is sent or kept by the site. Your message is only used to reply to you, and we delete it if you ask."
     },
     "browser": {
       "title": "What stays in your browser",
@@ -285,7 +303,7 @@
     },
     "links": {
       "title": "Links to other services",
-      "text": "WhatsApp, Calendly, GitHub and the studio’s apps have their own rules. They apply once you leave this site."
+      "text": "WhatsApp, GitHub and the studio’s apps have their own rules. They apply once you leave this site."
     },
     "hosting": {
       "title": "Hosting",

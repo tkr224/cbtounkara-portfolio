@@ -32,8 +32,8 @@ const config: Config = {
     },
   },
   plugins: [
-    // Voyage : écran large, ou téléphone couché. Même condition que COTE dans Voyage.tsx.
-    plugin(({ addVariant }) => addVariant("cote", "@media (min-width: 900px), (min-width: 600px) and (orientation: landscape)")),
+    // Voyage : version ordinateur. Même condition que GRAND_ECRAN dans lib/motion.ts.
+    plugin(({ addVariant }) => addVariant("cote", "@media (min-width: 900px) and (min-height: 500px)")),
   ],
 };
 export default config;

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { CALENDLY_LINK } from "@/lib/site";
+import { WHATSAPP_LINK } from "@/lib/site";
 import { InView } from "@/components/motion/InView";
 
 /** Appel au contact, avant le pied de page. */
@@ -21,10 +21,10 @@ export async function HomeCta({ locale }: { locale: Locale }) {
           <p className="rv mt-5 text-[clamp(1.0625rem,1.5vw,1.3rem)] text-encre/75">{t("text")}</p>
         </div>
         <div className="rv flex flex-col gap-3 sm:flex-row [&>a]:whitespace-nowrap">
-          <Link href="/contact" className="btn-rouge">
+          <Link href="/contact#projet" className="btn-rouge">
             {t("primary")}
           </Link>
-          <a href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer" className="btn-line">
+          <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="btn-line">
             {t("secondary")}
             <span className="sr-only">({tCommon("newTab")})</span>
           </a>

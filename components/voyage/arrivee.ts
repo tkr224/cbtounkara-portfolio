@@ -67,7 +67,7 @@ export function arrivee(depuisLogo: boolean) {
   enCours = true;
   // Place du logo de la fin : même dessin, dans un cadre de 1920 × 1080 centré.
   const W = document.documentElement.clientWidth;
-  const H = document.querySelector<HTMLElement>(".voyage > div")?.clientHeight ?? window.innerHeight;
+  const H = [...document.querySelectorAll<HTMLElement>(".voyage > div")].find((e) => e.clientHeight)?.clientHeight ?? window.innerHeight;
   const k = Math.min(W / 1920, H / 1080);
   const X = (W - 1920 * k) / 2 + 218.75 * k;
   const Y = (H - 1080 * k) / 2 + 397.5 * k;

@@ -2,113 +2,159 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { EMAIL } from "@/lib/site";
+import { EMAIL, WHATSAPP_LINK } from "@/lib/site";
 
-const TYPES = ["landing", "portfolio", "showcase", "shop", "app", "platform", "other"] as const;
-const BUDGETS = ["lt1", "b1to3", "b3to8", "gt8", "unknown"] as const;
+const TYPES = ["showcase", "shop", "app", "redesign", "unknown"] as const;
+const BESOINS = ["photos", "reviews", "quote", "booking", "payment", "contact", "languages", "logo"] as const;
+const DELAIS = ["asap", "month", "relaxed"] as const;
 
-type Status = "idle" | "success";
+/** Le formulaire est blanc dans une page noire : on fixe la bordure. */
+const LIGNE = "btn-line !border-encre/30 hover:!bg-encre hover:!text-papier";
 
-/** Le formulaire prépare un e-mail dans la messagerie du visiteur. */
+type Voie = "whatsapp" | "email";
+
+const lien = (voie: Voie, sujet: string, texte: string) =>
+  voie === "whatsapp" ? `${WHATSAPP_LINK}?text=${encodeURIComponent(texte)}` : `mailto:${EMAIL}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(texte)}`;
+
+/**
+ * Le visiteur coche ce qu'il veut, le message s'écrit tout seul, et il l'envoie
+ * depuis son WhatsApp ou sa messagerie. Rien ne passe par le site.
+ */
 export function ContactForm() {
   const t = useTranslations("contact.form");
-  const [status, setStatus] = useState<Status>("idle");
-  const successRef = useRef<HTMLDivElement>(null);
+  const [pret, setPret] = useState<{ voie: Voie; sujet: string; texte: string } | null>(null);
+  const bilan = useRef<HTMLDivElement>(null);
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const value = (key: string) => String(data.get(key) ?? "").trim();
-    const choice = (key: string) => form.querySelector<HTMLSelectElement>(`[name=${key}]`)?.selectedOptions[0]?.textContent ?? "";
-
-    const subject = `${choice("type")} : ${value("name")}`;
-    const body = `${value("message")}\n\n${t("budget")} : ${choice("budget")}\n${value("name")}\n${value("email")}`;
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setStatus("success");
-    requestAnimationFrame(() => successRef.current?.focus());
+    const bouton = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const voie: Voie = bouton?.value === "email" ? "email" : "whatsapp";
+    const data = new FormData(event.currentTarget);
+    const lu = (cle: string) => String(data.get(cle) ?? "").trim();
+    const type = t(`types.${lu("type") as (typeof TYPES)[number]}`);
+    const besoins = data.getAll("besoins").map((b) => t(`needs.${b as (typeof BESOINS)[number]}`));
+    const delai = lu("delai");
+    const texte = [
+      `${t("msg.hello", { name: lu("name") })}\n`,
+      `${t("msg.type")} : ${type}`,
+      lu("activity") && `${t("msg.activity")} : ${lu("activity")}`,
+      besoins.length && `${t("msg.needs")} : ${besoins.join(", ")}`,
+      delai && `${t("msg.when")} : ${t(`delays.${delai as (typeof DELAIS)[number]}`)}`,
+      lu("budget") && `${t("msg.budget")} : ${lu("budget")}`,
+      lu("message") && `\n${lu("message")}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const suite = { voie, sujet: `${type} : ${lu("name")}`, texte };
+    setPret(suite);
+    if (voie === "whatsapp") window.open(lien(voie, suite.sujet, texte), "_blank", "noopener");
+    else window.location.href = lien(voie, suite.sujet, texte);
+    requestAnimationFrame(() => {
+      bilan.current?.focus({ preventScroll: true });
+      bilan.current?.scrollIntoView({ block: "start" });
+    });
   }
 
-  if (status === "success") {
-    return (
-      <div ref={successRef} tabIndex={-1} role="status" className="theme-dark bg-encre p-8 text-papier outline-none md:p-12">
-        <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center bg-rouge text-[22px] font-bold text-papier">
-          ✓
-        </span>
-        <p className="mt-8 font-display text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[1.02] tracking-[-0.03em]">
-          {t("successTitle")}
-        </p>
-        <p className="mt-4 max-w-md text-[17px] leading-relaxed text-papier/80">{t("successText", { email: EMAIL })}</p>
-        <button type="button" onClick={() => setStatus("idle")} className="btn-line mt-8">
-          {t("again")}
-        </button>
-      </div>
-    );
-  }
-
-  const label = "eyebrow mb-3 block text-encre/75";
-  const field =
-    "w-full border-0 border-b-2 border-encre/25 bg-transparent px-0 py-3 text-[18px] text-encre outline-none transition-colors placeholder:text-encre/45 focus:border-encre";
+  const legende = "mb-4 block text-[18px] font-semibold text-encre";
+  const champ =
+    "w-full rounded-[14px] border-2 border-encre/15 bg-transparent px-4 py-3 text-[17px] text-encre outline-none transition-colors placeholder:text-encre/45 focus:border-encre";
+  const choix = "choix";
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
-      <label className="block">
-        <span className={label}>{t("name")}</span>
-        <input name="name" required autoComplete="name" maxLength={120} className={field} placeholder={t("namePh")} />
-      </label>
-      <label className="block">
-        <span className={label}>{t("email")}</span>
-        <input name="email" type="email" required autoComplete="email" maxLength={160} className={field} placeholder={t("emailPh")} />
-      </label>
+    <>
+      {pret && (
+        <div ref={bilan} tabIndex={-1} role="status" className="scroll-mt-[calc(var(--nav-h)+2.5rem)] outline-none">
+          <p className="font-display text-[clamp(1.6rem,3vw,2.25rem)] font-bold leading-tight tracking-[-0.02em]">{t("successTitle")}</p>
+          <p className="mt-3 text-[16px] leading-relaxed text-encre/75">{t(pret.voie === "whatsapp" ? "successWhatsapp" : "successEmail")}</p>
+          <p className="mt-6 whitespace-pre-line break-words rounded-[18px] bg-encre/5 p-5 text-[16px] leading-relaxed">{pret.texte}</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href={lien("whatsapp", pret.sujet, pret.texte)} target="_blank" rel="noopener noreferrer" className={pret.voie === "whatsapp" ? "btn-rouge" : LIGNE}>
+              {t("openWhatsapp")}
+            </a>
+            <a href={lien("email", pret.sujet, pret.texte)} className={pret.voie === "email" ? "btn-rouge" : LIGNE}>
+              {t("openEmail")}
+            </a>
+            <button type="button" onClick={() => setPret(null)} className={LIGNE}>
+              {t("again")}
+            </button>
+          </div>
+        </div>
+      )}
+      {/* Le formulaire reste en place : « Modifier » retrouve toutes les réponses. */}
+      <form onSubmit={onSubmit} hidden={!!pret} className="space-y-9">
+        <fieldset>
+          <legend className={legende}>{t("type")}</legend>
+          <div className="flex flex-wrap gap-2.5">
+            {TYPES.map((k) => (
+              <label key={k} className={choix}>
+                <input type="radio" name="type" value={k} required />
+                <span>{t(`types.${k}`)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-      <label className="block">
-        <span className={label}>{t("type")}</span>
-        <Select name="type" placeholder={t("typePh")} className={field}>
-          {TYPES.map((key) => (
-            <option key={key} value={key}>
-              {t(`types.${key}`)}
-            </option>
-          ))}
-        </Select>
-      </label>
-      <label className="block">
-        <span className={label}>{t("budget")}</span>
-        <Select name="budget" placeholder={t("budgetPh")} className={field}>
-          {BUDGETS.map((key) => (
-            <option key={key} value={key}>
-              {t(`budgets.${key}`)}
-            </option>
-          ))}
-        </Select>
-      </label>
+        <fieldset>
+          <legend className={legende}>
+            {t("need")} <small className="text-[15px] font-normal text-encre/65">{t("needHint")}</small>
+          </legend>
+          <div className="flex flex-wrap gap-2.5">
+            {BESOINS.map((k) => (
+              <label key={k} className={choix}>
+                <input type="checkbox" name="besoins" value={k} />
+                <span>{t(`needs.${k}`)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-      <label className="block sm:col-span-2">
-        <span className={label}>{t("message")}</span>
-        <textarea name="message" required rows={5} maxLength={5000} className={`${field} resize-y`} placeholder={t("messagePh")} />
-      </label>
+        <fieldset>
+          <legend className={legende}>{t("when")}</legend>
+          <div className="flex flex-wrap gap-2.5">
+            {DELAIS.map((k) => (
+              <label key={k} className={choix}>
+                <input type="radio" name="delai" value={k} />
+                <span>{t(`delays.${k}`)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-      <div className="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[14px] text-encre/70">{t("privacy")}</p>
-        <button type="submit" className="btn-rouge whitespace-nowrap">
-          {t("submit")}
-        </button>
-      </div>
-    </form>
-  );
-}
+        <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-2 block text-[16px] font-semibold">{t("name")}</span>
+            <input name="name" required autoComplete="name" maxLength={80} className={champ} placeholder={t("namePh")} />
+          </label>
+          <label className="block">
+            <span className="mb-2 block text-[16px] font-semibold">{t("activity")}</span>
+            <input name="activity" autoComplete="organization" maxLength={120} className={champ} placeholder={t("activityPh")} />
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="mb-2 block text-[16px] font-semibold">
+              {t("budget")} <small className="text-[15px] font-normal text-encre/65">{t("optional")}</small>
+            </span>
+            <input name="budget" maxLength={80} className={champ} placeholder={t("budgetPh")} />
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="mb-2 block text-[16px] font-semibold">
+              {t("message")} <small className="text-[15px] font-normal text-encre/65">{t("optional")}</small>
+            </span>
+            <textarea name="message" rows={3} maxLength={1200} className={`${champ} resize-y`} placeholder={t("messagePh")} />
+          </label>
+        </div>
 
-function Select({ name, placeholder, className, children }: { name: string; placeholder: string; className: string; children: React.ReactNode }) {
-  return (
-    <span className="relative block">
-      <select name={name} required defaultValue="" className={`${className} cursor-pointer appearance-none pr-8`}>
-        <option value="" disabled>
-          {placeholder}
-        </option>
-        {children}
-      </select>
-      <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-encre">
-        <path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      </svg>
-    </span>
+        <div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <button type="submit" value="whatsapp" className="btn-rouge">
+              {t("submitWhatsapp")}
+            </button>
+            <button type="submit" value="email" className={LIGNE}>
+              {t("submitEmail")}
+            </button>
+          </div>
+          <p className="mt-4 text-[15px] leading-relaxed text-encre/70">{t("privacy")}</p>
+        </div>
+      </form>
+    </>
   );
 }

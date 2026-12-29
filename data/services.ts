@@ -228,7 +228,7 @@ export const FORMATS: { key: string; title: Localized; text: Localized; plans: P
 
 export const PROCESS: { title: Localized; text: Localized }[] = [
   {
-    title: { fr: "Appel découverte", en: "Discovery call" },
+    title: { fr: "Premier échange", en: "First chat" },
     text: {
       fr: "On parle de votre projet, vos objectifs, votre budget et vos délais. Gratuit et sans engagement.",
       en: "We talk about your project, goals, budget and timeline. Free, no strings attached.",

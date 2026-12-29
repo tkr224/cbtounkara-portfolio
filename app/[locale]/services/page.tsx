@@ -219,7 +219,7 @@ export default async function ServicesPage({ params }: Props) {
                       </span>
                       <span className="text-[14px] font-bold text-papier">GNF</span>
                     </p>
-                    <Link href="/contact" className={featured ? "btn-rouge" : "btn-line"}>
+                    <Link href="/contact#projet" className={featured ? "btn-rouge" : "btn-line"}>
                       {t("planCta")}
                     </Link>
                   </div>

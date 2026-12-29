@@ -771,7 +771,7 @@ html[data-motion="reduced"] .trois-oeil::before {
   display: inline-block;
 }
 
-@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
+@media (min-width: 900px) and (min-height: 500px) {
   .phrase {
     font-size: clamp(2.75rem, min(9.6vw, 19svh), 10rem);
   }
@@ -798,4 +798,73 @@ html[data-motion="reduced"] .trois-oeil::before {
   .texte-projet {
     margin-top: 1.75rem;
   }
+}
+
+/* Voyage sur téléphone : un projet cassé en trois morceaux. */
+.eclat {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--l) * var(--cote, 3.9px));
+  height: calc(var(--h) * var(--cote, 3.9px));
+  margin-left: calc(var(--l) * var(--cote, 3.9px) / -2);
+  margin-top: calc(var(--h) * var(--cote, 3.9px) / -2);
+  opacity: 0;
+  will-change: transform;
+}
+
+.eclat > i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(var(--papier) / 0.55);
+  border-radius: 10px;
+  background-size: cover;
+  background-origin: border-box;
+}
+
+/* Formulaire : des réponses à toucher du doigt. */
+.choix {
+  position: relative;
+  cursor: pointer;
+}
+
+.choix input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choix span {
+  display: block;
+  padding: 0.7rem 1.05rem;
+  border: 2px solid rgb(var(--encre) / 0.15);
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease-out);
+}
+
+.choix:hover span {
+  border-color: rgb(var(--encre) / 0.5);
+}
+
+.choix:active span {
+  transform: scale(0.96);
+}
+
+.choix input:checked + span {
+  background: rgb(var(--encre));
+  border-color: rgb(var(--encre));
+  color: rgb(var(--papier));
+}
+
+.choix input:focus-visible + span {
+  outline: 3px solid rgb(var(--rouge));
+  outline-offset: 2px;
 }
